@@ -367,6 +367,21 @@ Chart data is derived live from the tickets API response. The agent performance 
 - Activity log automatically records all status changes
 - Comments and activity shown in the ticket detail panel
 
+### CW Compass (Admin only)
+- Page `/compass` (nav link "CW Compass", ADMIN only) shows outstanding tickets from the vendor
+  portal compass.cwsuite.com, so it does not have to be opened separately. Read-only: nothing is
+  created or changed on Compass.
+- The backend (`backend/lib/compass.js`) logs in once per sync and copies tickets into the
+  `CompassTicket` table; each run is logged in `CompassSync`. It runs every `COMPASS_SYNC_HOURS`
+  hours, and admins can press **Sync now** (`POST /api/compass/sync`). `GET /api/compass` returns
+  the outstanding tickets. Both endpoints require ADMIN.
+- A failed login is never retried and stops the schedule, so a changed password cannot lock the
+  account. Fix the credentials and restart the backend.
+- Last activity comes from the ticket's notes, not the portal's "updated" date, which CW bulk-touches.
+  The portal's SLA-breached flag is always false, so overdue is computed from the resolution due date.
+- Tabs: **Waiting on our team** (CW posted last, grouped by requester), **Chase CW** (never replied,
+  silent 14+ days or past SLA, plus load per CW engineer), **All outstanding** (filterable).
+
 ### Password Management
 - Any user can change their own password from the Navbar
 - Requires current password for verification
@@ -483,6 +498,15 @@ SESSION_SECRET="replace-with-a-long-random-string"
 PORT=3001
 ```
 > This file is excluded from git. Create it manually on the server after cloning.
+
+### CW Compass (optional)
+Put these in a `.env` next to `docker-compose.yml` (git-ignored); the compose file passes them to the backend.
+```
+COMPASS_USER="..."
+COMPASS_PASS="..."
+COMPASS_SYNC_HOURS=3   # 0 = manual Sync now only
+```
+Without `COMPASS_USER` the schedule does not run and Sync now reports the variables are missing.
 
 ### Frontend
 ```

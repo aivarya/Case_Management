@@ -9,6 +9,7 @@ import CalendarView from './pages/CalendarView';
 import ListView from './pages/ListView';
 import AdminPanel from './pages/AdminPanel';
 import InvoicePage from './pages/InvoicePage';
+import CompassPage from './pages/CompassPage';
 
 export const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
@@ -76,6 +77,11 @@ export default function App() {
           <Route path="/invoices" element={
             <ProtectedRoute adminOnly>
               <Layout><InvoicePage /></Layout>
+            </ProtectedRoute>
+          } />
+          <Route path="/compass" element={
+            <ProtectedRoute adminOnly>
+              <Layout><CompassPage /></Layout>
             </ProtectedRoute>
           } />
           <Route path="*" element={<Navigate to="/" replace />} />

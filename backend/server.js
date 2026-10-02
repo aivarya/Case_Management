@@ -11,6 +11,8 @@ const commentRoutes = require('./routes/comments');
 const aiRoutes = require('./routes/ai');
 const supplierRoutes = require('./routes/suppliers');
 const invoiceRoutes = require('./routes/invoices');
+const compassRoutes = require('./routes/compass');
+const { startCompassSchedule } = require('./lib/compass');
 
 const prisma = new PrismaClient();
 const app = express();
@@ -49,9 +51,11 @@ app.use('/api/tickets', commentRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/suppliers', supplierRoutes);
 app.use('/api/invoices', invoiceRoutes);
+app.use('/api/compass', compassRoutes);
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
 app.listen(PORT, () => {
   console.log(`IT Case Manager API running on http://localhost:${PORT}`);
+  startCompassSchedule(prisma);
 });

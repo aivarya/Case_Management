@@ -61,4 +61,8 @@ export const api = {
   createInvoice: (data) => request('/invoices', { method: 'POST', body: JSON.stringify(data) }),
   updateInvoice: (id, data) => request(`/invoices/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   deleteInvoice: (id) => request(`/invoices/${id}`, { method: 'DELETE' }),
+
+  // CW Compass (admin only)
+  getCompass: () => request('/compass'),
+  syncCompass: () => request('/compass/sync', { method: 'POST' }),
 };

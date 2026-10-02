@@ -90,6 +90,9 @@ export default function Navbar() {
             <NavLink to="/invoices" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Invoices</NavLink>
           )}
           {user?.role === 'ADMIN' && (
+            <NavLink to="/compass" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>CW Compass</NavLink>
+          )}
+          {user?.role === 'ADMIN' && (
             <NavLink to="/admin" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Admin</NavLink>
           )}
         </div>

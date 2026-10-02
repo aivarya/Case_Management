@@ -121,3 +121,38 @@ model Invoice {
   supplierId  Int
   supplier    Supplier @relation(fields: [supplierId], references: [id])
 }
+
+// CW Compass (vendor support portal) mirror, admin only. Filled by lib/compass.js.
+model CompassTicket {
+  id               String    @id
+  ticketNumber     String
+  title            String
+  description      String?
+  status           String
+  priority         String
+  category         String?
+  requester        String?
+  assignees        String[]
+  createdAt        DateTime
+  slaResolutionDue DateTime?
+  resolution       String?
+  open             Boolean
+  notesCount       Int       @default(0)
+  lastNoteAt       DateTime?
+  lastNoteBy       String?
+  lastNote         String?
+  waitingOn        String?
+  syncedAt         DateTime
+
+  @@index([open])
+}
+
+model CompassSync {
+  id          Int       @id @default(autoincrement())
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  ok          Boolean   @default(false)
+  error       String?
+  ticketCount Int?
+  openCount   Int?
+}

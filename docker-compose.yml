@@ -17,6 +17,10 @@ services:
       DATABASE_URL: postgresql://postgres:secret@db:5432/casemgmt
       SESSION_SECRET: change-this-in-production
       PORT: 3001
+      # CW Compass sync (admin page). Set in a .env next to this file on the server.
+      COMPASS_USER: ${COMPASS_USER:-}
+      COMPASS_PASS: ${COMPASS_PASS:-}
+      COMPASS_SYNC_HOURS: ${COMPASS_SYNC_HOURS:-3}
     depends_on:
       - db
 
