@@ -56,12 +56,16 @@ function TicketNo({ t, portalUrl }) {
   );
 }
 
-function Stat({ label, value, tone }) {
+// Filters for the All outstanding tab. "flag" covers the two tiles that have no column of their own.
+const EMPTY_FILTERS = { q: '', requester: '', engineer: '', category: '', priority: '', waitingOn: '', flag: '' };
+const FLAG_LABELS = { stale: `Silent ${STALE_DAYS}+ days`, sla: "Past CW's SLA" };
+
+function Stat({ label, value, tone, active, onClick }) {
   return (
-    <div className={`cw-stat${tone ? ` cw-stat-${tone}` : ''}`}>
+    <button type="button" className={`cw-stat${tone ? ` cw-stat-${tone}` : ''}${active ? ' cw-stat-active' : ''}`} onClick={onClick} title="Show these tickets">
       <div className="cw-stat-value">{value}</div>
       <div className="cw-stat-label">{label}</div>
-    </div>
+    </button>
   );
 }
 
@@ -175,9 +179,9 @@ function ChaseCw({ rows, portalUrl }) {
 }
 
 // Tab 3: everything outstanding, filterable.
-function AllOutstanding({ rows, portalUrl }) {
-  const [f, setF] = useState({ q: '', requester: '', engineer: '', category: '', priority: '', waitingOn: '' });
+function AllOutstanding({ rows, portalUrl, f, setF }) {
   const set = (k, v) => setF(prev => ({ ...prev, [k]: v }));
+  const filtered = Object.values(f).some(Boolean);
   const options = (pick) => [...new Set(rows.flatMap(pick).filter(Boolean))].sort();
 
   const shown = rows.filter(r =>
@@ -186,7 +190,8 @@ function AllOutstanding({ rows, portalUrl }) {
     (!f.engineer || r.assignees.includes(f.engineer)) &&
     (!f.category || r.category === f.category) &&
     (!f.priority || r.priority === f.priority) &&
-    (!f.waitingOn || r.waitingOn === f.waitingOn)
+    (!f.waitingOn || r.waitingOn === f.waitingOn) &&
+    (!f.flag || (f.flag === 'stale' ? r.stale : r.slaOverdue))
   ).sort(byUrgencyThenSilence);
 
   const select = (key, label, values, labels = {}) => (
@@ -205,6 +210,8 @@ function AllOutstanding({ rows, portalUrl }) {
         {select('category', 'All categories', options(r => [r.category]))}
         {select('priority', 'All priorities', Object.keys(PRIO_RANK))}
         {select('waitingOn', 'Waiting on anyone', Object.keys(WAITING_LABELS), WAITING_LABELS)}
+        {select('flag', 'Any silence or SLA', Object.keys(FLAG_LABELS), FLAG_LABELS)}
+        {filtered && <button className="btn btn-ghost btn-sm" onClick={() => setF(EMPTY_FILTERS)}>Clear filters</button>}
         <span className="text-muted">{shown.length} of {rows.length}</span>
       </div>
       <div className="list-table-wrapper">
@@ -239,6 +246,7 @@ export default function CompassPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [syncing, setSyncing] = useState(false);
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
 
   const load = () => api.getCompass().then(setData).catch(err => setError(err.message));
   useEffect(() => { load(); }, []);
@@ -260,6 +268,17 @@ export default function CompassPage() {
   const rows = useMemo(() => (data?.tickets || []).map(enrich), [data]);
   const portalUrl = data?.portalUrl || 'https://compass.cwsuite.com';
   const last = data?.lastSync;
+
+  // Each tile counts with `match` and, when clicked, opens All outstanding with `preset`.
+  const tiles = [
+    { label: 'Outstanding', match: () => true, preset: {} },
+    { label: 'Urgent', tone: 'warn', match: r => r.priority === 'urgent', preset: { priority: 'urgent' } },
+    { label: 'Waiting on our team', match: r => r.waitingOn === 'OFC', preset: { waitingOn: 'OFC' } },
+    { label: FLAG_LABELS.stale, tone: 'bad', match: r => r.stale, preset: { flag: 'stale' } },
+    { label: FLAG_LABELS.sla, tone: 'bad', match: r => r.slaOverdue, preset: { flag: 'sla' } },
+    { label: 'CW never replied', tone: 'bad', match: r => r.waitingOn === 'CW_NEVER_REPLIED', preset: { waitingOn: 'CW_NEVER_REPLIED' } },
+  ];
+  const sameFilters = (a, b) => Object.keys(EMPTY_FILTERS).every(k => a[k] === b[k]);
 
   const tabs = [
     ['ours', `Waiting on our team (${rows.filter(r => r.waitingOn === 'OFC').length})`],
@@ -293,12 +312,11 @@ export default function CompassPage() {
       ) : (
         <>
           <div className="cw-stats">
-            <Stat label="Outstanding" value={rows.length} />
-            <Stat label="Urgent" value={rows.filter(r => r.priority === 'urgent').length} tone="warn" />
-            <Stat label="Waiting on our team" value={rows.filter(r => r.waitingOn === 'OFC').length} />
-            <Stat label={`Silent ${STALE_DAYS}+ days`} value={rows.filter(r => r.stale).length} tone="bad" />
-            <Stat label="Past CW's SLA" value={rows.filter(r => r.slaOverdue).length} tone="bad" />
-            <Stat label="CW never replied" value={rows.filter(r => r.waitingOn === 'CW_NEVER_REPLIED').length} tone="bad" />
+            {tiles.map(t => (
+              <Stat key={t.label} label={t.label} tone={t.tone} value={rows.filter(t.match).length}
+                active={tab === 'all' && sameFilters(filters, { ...EMPTY_FILTERS, ...t.preset })}
+                onClick={() => { setFilters({ ...EMPTY_FILTERS, ...t.preset }); setTab('all'); }} />
+            ))}
           </div>
 
           <div className="inv-tabs">
@@ -309,7 +327,7 @@ export default function CompassPage() {
 
           {tab === 'ours' && <WaitingOnUs rows={rows} portalUrl={portalUrl} />}
           {tab === 'cw' && <ChaseCw rows={rows} portalUrl={portalUrl} />}
-          {tab === 'all' && <AllOutstanding rows={rows} portalUrl={portalUrl} />}
+          {tab === 'all' && <AllOutstanding rows={rows} portalUrl={portalUrl} f={filters} setF={setFilters} />}
         </>
       )}
     </div>
