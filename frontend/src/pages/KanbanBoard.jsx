@@ -227,7 +227,7 @@ export default function KanbanBoard() {
         <select className="dx-select kb-filter" value={assignee} onChange={e => setAssignee(e.target.value)}>
           <option value="">Assignee</option>
           <option value="none">Unassigned</option>
-          {users.map(u => <option key={u.id} value={String(u.id)}>{u.name}</option>)}
+          {users.filter(u => !u.disabled).map(u => <option key={u.id} value={String(u.id)}>{u.name}</option>)}
         </select>
         <select className="dx-select kb-filter" value={priority} onChange={e => setPriority(e.target.value)}>
           <option value="">Priority</option>

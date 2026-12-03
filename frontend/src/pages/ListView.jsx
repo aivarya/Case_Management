@@ -353,7 +353,7 @@ export default function ListView() {
           <select className="select kb-filter" value={assignee} onChange={e => setAssignee(e.target.value)} aria-label="Assignee">
             <option value="">Assignee</option>
             <option value="none">Unassigned</option>
-            {users.map(u => <option key={u.id} value={String(u.id)}>{u.name}</option>)}
+            {users.filter(u => !u.disabled).map(u => <option key={u.id} value={String(u.id)}>{u.name}</option>)}
           </select>
           {filtersOn && <button type="button" className="lv-clear" onClick={clearFilters}>Clear filters</button>}
           <Popover className="lv-cols" button={(toggle) => (
@@ -397,7 +397,7 @@ export default function ListView() {
               }}>
               <option value="">Set assignee...</option>
               <option value="none">Unassigned</option>
-              {users.map(u => <option key={u.id} value={String(u.id)}>{u.name}</option>)}
+              {users.filter(u => !u.disabled).map(u => <option key={u.id} value={String(u.id)}>{u.name}</option>)}
             </select>
             <button type="button" className="lv-clear" onClick={() => setPicked(new Set())}>Clear selection</button>
             {bulkBusy && <span className="lv-muted">Updating...</span>}
