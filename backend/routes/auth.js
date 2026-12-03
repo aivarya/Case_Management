@@ -24,14 +24,23 @@ router.post('/login', async (req, res) => {
       return res.status(403).json({ error: 'Account is disabled. Contact your administrator.' });
     }
 
+    if (user.role === 'PORTAL' && !user.departmentId) {
+      return res.status(403).json({ error: 'This login is not linked to a department. Contact IT.' });
+    }
+
     req.session.userId = user.id;
     req.session.role = user.role;
+
+    const department = user.departmentId
+      ? await req.prisma.department.findUnique({ where: { id: user.departmentId }, select: { id: true, name: true } })
+      : null;
 
     res.json({
       id: user.id,
       name: user.name,
       email: user.email,
       role: user.role,
+      department,
     });
   } catch (err) {
     console.error(err);
@@ -55,9 +64,13 @@ router.get('/me', async (req, res) => {
   try {
     const user = await req.prisma.user.findUnique({
       where: { id: req.session.userId },
-      select: { id: true, name: true, email: true, role: true },
+      select: { id: true, name: true, email: true, role: true, disabled: true, department: { select: { id: true, name: true } } },
     });
     if (!user) return res.status(401).json({ error: 'User not found' });
+    if (user.disabled && user.role === 'PORTAL') {
+      return req.session.destroy(() => res.status(401).json({ error: 'Not authenticated' }));
+    }
+    delete user.disabled;
     res.json(user);
   } catch (err) {
     res.status(500).json({ error: 'Server error' });
@@ -67,6 +80,8 @@ router.get('/me', async (req, res) => {
 // PATCH /api/auth/password — change own password (any authenticated user)
 router.patch('/password', async (req, res) => {
   if (!req.session.userId) return res.status(401).json({ error: 'Unauthorized' });
+  // A department login is shared; only IT resets it, so nobody locks the others out.
+  if (req.session.role === 'PORTAL') return res.status(403).json({ error: 'Ask IT to change this password' });
   const { currentPassword, newPassword } = req.body;
   if (!currentPassword || !newPassword) {
     return res.status(400).json({ error: 'Current and new password are required' });

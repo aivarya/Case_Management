@@ -8,6 +8,8 @@ import CreateTicketForm from './CreateTicketForm';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
+const STATUS_LABELS = { TODO: 'To Do', IN_PROGRESS: 'In Progress', IN_REVIEW: 'In Review', DONE: 'Done' };
+
 const PRIORITY_COLORS = {
   CRITICAL: '#E24B4A',
   HIGH:     '#EF9F27',
@@ -16,8 +18,8 @@ const PRIORITY_COLORS = {
 };
 const PRIORITIES = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
 
-const TICK   = { color: '#444', font: { size: 10 } };
-const GRID   = 'rgba(255,255,255,0.04)';
+const TICK   = { color: '#636c66', font: { size: 10 } };
+const GRID   = 'rgba(20,26,22,0.08)';
 const COMMON = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } };
 
 // ─── Invoice helpers (shared with InvoicePage) ────────────────────────────────
@@ -33,15 +35,15 @@ function parseTermsDays(pt) {
 }
 
 const CARD_STYLE = {
-  background: '#111111',
-  border: '0.5px solid #222',
+  background: 'var(--bg-card)',
+  border: '1px solid var(--border)',
   borderRadius: '8px',
   padding: '12px 14px',
 };
 
 const SECTION_LABEL = {
   fontSize: '11px',
-  color: '#555',
+  color: 'var(--text-muted)',
   textTransform: 'uppercase',
   letterSpacing: '0.06em',
   marginBottom: '8px',
@@ -54,7 +56,7 @@ function ChartLegend({ items }) {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
       {items.map(item => (
-        <span key={item.label} style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#555' }}>
+        <span key={item.label} style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: 'var(--text-muted)' }}>
           <span style={{ width: '9px', height: '9px', borderRadius: '2px', background: item.color, display: 'inline-block', flexShrink: 0 }} />
           {item.label}
         </span>
@@ -63,135 +65,261 @@ function ChartLegend({ items }) {
   );
 }
 
-function RecentTicketCard({ ticket, onClick }) {
-  const initials = ticket.assignedTo?.name
-    ? ticket.assignedTo.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
-    : null;
-  const dateStr = ticket.updatedAt
-    ? new Date(ticket.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-    : '';
+// ─── Overview (top of the dashboard) ─────────────────────────────────────────
 
+const PERIODS = [
+  { days: 7,  label: 'Last 7 days' },
+  { days: 30, label: 'Last 30 days' },
+  { days: 90, label: 'Last 90 days' },
+];
+
+const ICONS = {
+  ticket: <path d="M3 8a2 2 0 0 0 0 4v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3a2 2 0 0 1 0-4V5a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v3z" />,
+  alert:  <><path d="M10 3 2 17h16L10 3z" /><path d="M10 9v3.5M10 14.6v.1" /></>,
+  check:  <><circle cx="10" cy="10" r="7.5" /><path d="m6.8 10.2 2.2 2.2 4.2-4.6" /></>,
+  bars:   <path d="M5 16V11M10 16V5M15 16V8M3 16.5h14" />,
+  cal:    <><rect x="3" y="4.5" width="14" height="12" rx="1.5" /><path d="M3 8.5h14M7 3v3M13 3v3" /></>,
+};
+
+function Icon({ name, size = 22 }) {
   return (
-    <div
-      onClick={onClick}
-      className="recent-ticket-card"
-    >
-      {/* Row 1: priority badge + title */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-        <span style={{
-          background: PRIORITY_COLORS[ticket.priority] || '#555',
-          color: '#fff', fontSize: '10px', fontWeight: 700,
-          padding: '2px 6px', borderRadius: '4px',
-          textTransform: 'uppercase', letterSpacing: '0.04em', flexShrink: 0,
-        }}>
-          {ticket.priority}
-        </span>
-        <span style={{ fontSize: '13px', color: '#cccccc', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {ticket.title}
-        </span>
-        <span style={{ fontSize: '12px', color: '#555', flexShrink: 0 }}>›</span>
-      </div>
-      {/* Row 2: calendar date (left) + avatar+name (right) */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-          <span style={{ fontSize: '11px', color: '#555' }}>📅</span>
-          <span style={{ fontSize: '11px', color: '#555' }}>{dateStr}</span>
-        </div>
-        {ticket.assignedTo?.name && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-            {initials
-              ? <span style={{ width: '18px', height: '18px', borderRadius: '50%', background: '#6c63ff', color: '#fff', fontSize: '9px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{initials}</span>
-              : null
-            }
-            <span style={{ fontSize: '11px', color: '#666' }}>{ticket.assignedTo.name}</span>
-          </div>
-        )}
-      </div>
-    </div>
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {ICONS[name]}
+    </svg>
   );
 }
 
-// ─── Chart components ─────────────────────────────────────────────────────────
+function KpiCard({ icon, label, value, sub, tone, onClick }) {
+  return (
+    <button type="button" className={`dx-kpi${tone ? ` dx-kpi-${tone}` : ''}`} onClick={onClick}>
+      <span className="dx-kpi-icon"><Icon name={icon} /></span>
+      <span className="dx-kpi-body">
+        <span className="dx-kpi-label">{label}</span>
+        <span className="dx-kpi-value">{value}</span>
+        {sub && <span className="dx-kpi-sub">{sub}</span>}
+      </span>
+    </button>
+  );
+}
 
-function PriorityDonut({ tickets }) {
-  const canvasRef = useRef(null);
+function initialsOf(name) {
+  return name ? name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : '';
+}
+
+function fmtDay(d) {
+  return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+
+function RecentTickets({ tickets, onOpen }) {
+  const recent = [...tickets].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)).slice(0, 7);
+  const todayStr = new Date().toDateString();
+  const updatedToday = tickets.filter(t => new Date(t.updatedAt).toDateString() === todayStr).length;
+
+  return (
+    <section className="dx-card">
+      <h2 className="dx-title">Recent tickets</h2>
+      <p className="dx-sub">{updatedToday === 1 ? '1 ticket updated today' : `${updatedToday} tickets updated today`}</p>
+      {recent.length === 0 ? (
+        <p className="dx-empty">No tickets yet.</p>
+      ) : (
+        <table className="dx-table">
+          <thead>
+            <tr><th>Ticket</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Updated</th></tr>
+          </thead>
+          <tbody>
+            {recent.map(t => (
+              <tr key={t.id} onClick={() => onOpen(t.id)}>
+                <td>
+                  <div className="dx-tk-title">{t.title}</div>
+                  <div className="dx-tk-id">#{t.id}</div>
+                </td>
+                <td>
+                  <span className="dx-prio">
+                    <span className="dx-dot" style={{ background: PRIORITY_COLORS[t.priority] }} />
+                    {t.priority.charAt(0) + t.priority.slice(1).toLowerCase()}
+                  </span>
+                </td>
+                <td>
+                  <span className={`status-badge status-${t.status.toLowerCase()}`}>{STATUS_LABELS[t.status] || t.status}</span>
+                </td>
+                <td>
+                  {t.assignedTo?.name
+                    ? <span className="dx-avatar" title={t.assignedTo.name}>{initialsOf(t.assignedTo.name)}</span>
+                    : <span className="dx-muted">Unassigned</span>}
+                </td>
+                <td className="dx-muted-cell">{fmtDay(t.updatedAt)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}
+
+function PriorityBars({ tickets }) {
   const counts = PRIORITIES.map(p => tickets.filter(t => t.priority === p).length);
-
-  useEffect(() => {
-    if (!canvasRef.current) return;
-    const chart = new Chart(canvasRef.current, {
-      type: 'doughnut',
-      data: {
-        labels: PRIORITIES,
-        datasets: [{
-          data: PRIORITIES.map(p => tickets.filter(t => t.priority === p).length),
-          backgroundColor: PRIORITIES.map(p => PRIORITY_COLORS[p]),
-          borderWidth: 0,
-          hoverOffset: 4,
-        }],
-      },
-      options: { ...COMMON, cutout: '35%' },
-    });
-    return () => chart.destroy();
-  }, [tickets]);
-
+  const max = Math.max(1, ...counts);
   return (
-    <div style={CARD_STYLE}>
-      <p style={SECTION_LABEL}>Tickets by Priority</p>
-      <ChartLegend items={PRIORITIES.map((p, i) => ({
-        label: `${p.charAt(0) + p.slice(1).toLowerCase()} (${counts[i]})`,
-        color: PRIORITY_COLORS[p],
-      }))} />
-      <div style={{ position: 'relative', height: '170px' }}>
-        <canvas ref={canvasRef} />
+    <section className="dx-card">
+      <h2 className="dx-title">Tickets by priority</h2>
+      <p className="dx-sub">All {tickets.length} tickets · includes resolved</p>
+      <div className="dx-bars">
+        {PRIORITIES.map((p, i) => (
+          <div key={p} className="dx-bar-row">
+            <span className="dx-bar-label">
+              <span className="dx-dot" style={{ background: counts[i] ? PRIORITY_COLORS[p] : '#a8aca9' }} />
+              {p.charAt(0) + p.slice(1).toLowerCase()}
+            </span>
+            <span className="dx-bar-track">
+              <span className="dx-bar-fill" style={{ width: `${(counts[i] / max) * 100}%`, background: PRIORITY_COLORS[p] }} />
+            </span>
+            <span className="dx-bar-count">{counts[i]}</span>
+          </div>
+        ))}
       </div>
-    </div>
+    </section>
   );
 }
 
-function TrendLine({ tickets }) {
+// Open tickets per department, split into within due date and overdue.
+function DepartmentBars({ tickets, today }) {
+  const rows = {};
+  tickets.filter(t => t.status !== 'DONE').forEach(t => {
+    const name = t.department?.name || 'No department';
+    if (!rows[name]) rows[name] = { name, ok: 0, overdue: 0 };
+    if (t.dueDate && new Date(t.dueDate) < today) rows[name].overdue++;
+    else rows[name].ok++;
+  });
+  const all = Object.values(rows).sort((a, b) => {
+    if (a.name === 'No department') return 1;
+    if (b.name === 'No department') return -1;
+    return (b.ok + b.overdue) - (a.ok + a.overdue) || a.name.localeCompare(b.name);
+  });
+  const MAX_ROWS = 6;
+  let list = all;
+  if (all.length > MAX_ROWS) {
+    const named = all.filter(r => r.name !== 'No department');
+    const none = all.find(r => r.name === 'No department');
+    const keep = named.slice(0, none ? MAX_ROWS - 2 : MAX_ROWS - 1);
+    const rest = named.slice(keep.length).reduce((acc, r) => ({ ...acc, ok: acc.ok + r.ok, overdue: acc.overdue + r.overdue }), { name: 'Other departments', ok: 0, overdue: 0 });
+    list = [...keep, rest, ...(none ? [none] : [])];
+  }
+  const max = Math.max(1, ...list.map(r => r.ok + r.overdue));
+
+  return (
+    <section className="dx-card">
+      <h2 className="dx-title">Open tickets by department</h2>
+      <p className="dx-sub">Current backlog · overdue highlighted</p>
+      {list.length === 0 ? (
+        <p className="dx-empty">No open tickets.</p>
+      ) : (
+        <>
+          <div className="dx-bars dx-dept-bars">
+            {list.map(r => {
+              const total = r.ok + r.overdue;
+              return (
+                <div key={r.name} className="dx-bar-row dx-dept-row" title={`${r.name}: ${r.ok} within due date, ${r.overdue} overdue`}>
+                  <span className={`dx-bar-label dx-dept-label${r.name === 'No department' ? ' dx-muted' : ''}`}>{r.name}</span>
+                  <span className="dx-dept-track">
+                    <span className="dx-dept-stack" style={{ width: `${(total / max) * 100}%` }}>
+                      {r.ok > 0 && <span className="dx-dept-ok" style={{ flex: r.ok }} />}
+                      {r.overdue > 0 && <span className="dx-dept-late" style={{ flex: r.overdue }} />}
+                    </span>
+                  </span>
+                  <span className="dx-bar-count">{total}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="dx-dept-legend">
+            <span><span className="dx-swatch dx-dept-ok" />Within due date</span>
+            <span><span className="dx-swatch dx-dept-late" />Overdue</span>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+// Buckets for the activity chart: one per day up to 30 days, one per week beyond that.
+function activityBuckets(days) {
+  const end = new Date(); end.setHours(0, 0, 0, 0);
+  const step = days > 30 ? 7 : 1;
+  const buckets = [];
+  for (let offset = days - 1; offset >= 0; offset -= step) {
+    const start = new Date(end); start.setDate(end.getDate() - offset);
+    const stop = new Date(start); stop.setDate(start.getDate() + step);
+    buckets.push({ start, stop, label: fmtDay(start) });
+  }
+  return buckets;
+}
+
+function TicketActivity({ tickets, period }) {
   const canvasRef = useRef(null);
+  const buckets = activityBuckets(period.days);
+  const inBucket = (d, b) => { const x = new Date(d); return x >= b.start && x < b.stop; };
+  const opened = buckets.map(b => tickets.filter(t => inBucket(t.createdAt, b)).length);
+  const resolved = buckets.map(b => tickets.filter(t => t.status === 'DONE' && inBucket(t.updatedAt, b)).length);
+  const totalOpened = opened.reduce((a, b) => a + b, 0);
+  const totalResolved = resolved.reduce((a, b) => a + b, 0);
 
   useEffect(() => {
     if (!canvasRef.current) return;
-    const today = new Date();
-    const days = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(today);
-      d.setDate(today.getDate() - (6 - i));
-      return d;
-    });
-    const labels   = days.map(d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }));
-    const opened   = days.map(d => tickets.filter(t => new Date(t.createdAt).toDateString() === d.toDateString()).length);
-    const resolved = days.map(d => tickets.filter(t => t.status === 'DONE' && new Date(t.updatedAt).toDateString() === d.toDateString()).length);
-
     const chart = new Chart(canvasRef.current, {
-      type: 'line',
+      type: 'bar',
       data: {
-        labels,
+        labels: buckets.map(b => b.label),
         datasets: [
-          { label: 'Opened',   data: opened,   borderColor: '#378ADD', backgroundColor: 'rgba(55,138,221,0.1)',  fill: true, tension: 0.4, pointRadius: 3, borderWidth: 2 },
-          { label: 'Resolved', data: resolved, borderColor: '#1D9E75', backgroundColor: 'rgba(29,158,117,0.1)', fill: true, tension: 0.4, pointRadius: 3, borderWidth: 2 },
+          { label: 'Opened',   data: opened,   backgroundColor: '#2f7ad9', borderRadius: 3, barPercentage: 0.8, categoryPercentage: 0.6 },
+          { label: 'Resolved', data: resolved, backgroundColor: '#2e9a47', borderRadius: 3, barPercentage: 0.8, categoryPercentage: 0.6 },
         ],
       },
       options: {
         ...COMMON,
         scales: {
-          x: { ticks: { ...TICK, autoSkip: false, maxRotation: 30 }, grid: { color: GRID } },
-          y: { min: 0, ticks: { ...TICK, stepSize: 1 }, grid: { color: GRID } },
+          x: { ticks: { ...TICK, font: { size: 11 }, maxRotation: 0, autoSkip: true }, grid: { color: GRID } },
+          y: { min: 0, ticks: { ...TICK, font: { size: 11 }, stepSize: 1, precision: 0 }, grid: { color: GRID } },
         },
       },
     });
     return () => chart.destroy();
-  }, [tickets]);
+  }, [tickets, period.days]);
 
   return (
-    <div style={CARD_STYLE}>
-      <p style={SECTION_LABEL}>Ticket Trend — Last 7 Days</p>
-      <ChartLegend items={[{ label: 'Opened', color: '#378ADD' }, { label: 'Resolved', color: '#1D9E75' }]} />
-      <div style={{ position: 'relative', height: '170px' }}>
-        <canvas ref={canvasRef} />
+    <section className="dx-card">
+      <div className="dx-card-head">
+        <div>
+          <h2 className="dx-title">Ticket activity</h2>
+          <p className="dx-sub">Opened vs. resolved · {period.label.toLowerCase()}</p>
+        </div>
+        <div className="dx-legend">
+          <span><span className="dx-swatch" style={{ background: '#2f7ad9' }} />{totalOpened} opened</span>
+          <span><span className="dx-swatch" style={{ background: '#2e9a47' }} />{totalResolved} resolved</span>
+        </div>
       </div>
-    </div>
+      <div className="dx-chart"><canvas ref={canvasRef} /></div>
+    </section>
+  );
+}
+
+function HealthBanner({ overdue, critical, onOpen }) {
+  if (overdue === 0 && critical === 0) {
+    return (
+      <div className="dx-banner dx-banner-ok">
+        <span className="dx-banner-icon"><Icon name="check" size={20} /></span>
+        No overdue or critical open tickets
+      </div>
+    );
+  }
+  const parts = [];
+  if (overdue) parts.push(`${overdue} overdue`);
+  if (critical) parts.push(`${critical} critical open`);
+  return (
+    <button type="button" className="dx-banner dx-banner-warn" onClick={() => onOpen(overdue ? 'overdue' : 'critical')}>
+      <span className="dx-banner-icon"><Icon name="alert" size={20} /></span>
+      {parts.join(' and ')} {overdue + critical === 1 ? 'ticket needs' : 'tickets need'} attention
+    </button>
   );
 }
 
@@ -236,41 +364,11 @@ function AgentPerformance({ tickets }) {
 
   return (
     <div style={CARD_STYLE}>
-      <p style={SECTION_LABEL}>Agent Performance — Assigned vs Resolved</p>
+      <p style={SECTION_LABEL}>Agent Performance · Assigned vs Resolved</p>
       <ChartLegend items={[{ label: 'Assigned', color: 'rgba(0,194,255,0.85)' }, { label: 'Resolved', color: 'rgba(176,68,255,0.85)' }]} />
       <div style={{ position: 'relative', height: '180px' }}>
         <canvas ref={canvasRef} />
       </div>
-    </div>
-  );
-}
-
-function PerformanceKPIs({ tickets }) {
-  const now = new Date();
-  const weekAgo = new Date(now); weekAgo.setDate(now.getDate() - 7);
-  const monthAgo = new Date(now); monthAgo.setDate(now.getDate() - 30);
-
-  const weeklyOpened   = tickets.filter(t => new Date(t.createdAt) >= weekAgo).length;
-  const weeklyResolved = tickets.filter(t => t.status === 'DONE' && new Date(t.updatedAt) >= weekAgo).length;
-  const monthlyOpened  = tickets.filter(t => new Date(t.createdAt) >= monthAgo).length;
-  const monthlyRes     = tickets.filter(t => t.status === 'DONE' && new Date(t.updatedAt) >= monthAgo).length;
-  const monthlyRate    = monthlyOpened > 0 ? Math.round((monthlyRes / monthlyOpened) * 100) : 0;
-
-  const kpis = [
-    { value: weeklyOpened,       label: 'Weekly Opened',          accent: '#6c63ff' },
-    { value: weeklyResolved,     label: 'Weekly Resolved',        accent: '#00c2ff' },
-    { value: monthlyOpened,      label: 'Monthly Opened',         accent: '#b044ff' },
-    { value: `${monthlyRate}%`,  label: 'Monthly Resolution Rate', accent: '#22c55e' },
-  ];
-
-  return (
-    <div className="dashboard-metrics" style={{ marginTop: '10px' }}>
-      {kpis.map(k => (
-        <div key={k.label} className="metric-card" style={{ '--metric-accent': k.accent }}>
-          <div style={{ fontSize: '26px', fontWeight: 700, color: k.accent, lineHeight: 1.1 }}>{k.value}</div>
-          <div style={{ fontSize: '12px', color: '#666', marginTop: '4px' }}>{k.label}</div>
-        </div>
-      ))}
     </div>
   );
 }
@@ -312,7 +410,7 @@ function WeeklyTrend({ tickets }) {
 
   return (
     <div style={CARD_STYLE}>
-      <p style={SECTION_LABEL}>Weekly Trend — Last 4 Weeks</p>
+      <p style={SECTION_LABEL}>Weekly Trend · Last 4 Weeks</p>
       <ChartLegend items={[{ label: 'Opened', color: '#378ADD' }, { label: 'Resolved', color: '#1D9E75' }]} />
       <div style={{ position: 'relative', height: '180px' }}>
         <canvas ref={canvasRef} />
@@ -357,7 +455,7 @@ function MonthlyTrend({ tickets }) {
 
   return (
     <div style={CARD_STYLE}>
-      <p style={SECTION_LABEL}>Monthly Trend — Last 6 Months</p>
+      <p style={SECTION_LABEL}>Monthly Trend · Last 6 Months</p>
       <ChartLegend items={[{ label: 'Opened', color: 'rgba(55,138,221,0.85)' }, { label: 'Resolved', color: 'rgba(29,158,117,0.85)' }]} />
       <div style={{ position: 'relative', height: '180px' }}>
         <canvas ref={canvasRef} />
@@ -429,19 +527,19 @@ function SupplierInvoiceSummary({ invoices, suppliers, onNavigate }) {
                 <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                   {row.overdueAED > 0
                     ? <span style={{ color: '#ef4444', fontWeight: 600 }}>{fmtAED(row.overdueAED)}</span>
-                    : <span style={{ color: '#444' }}>—</span>
+                    : <span style={{ color: 'var(--text-muted)' }}>-</span>
                   }
                 </td>
               </tr>
             ))}
           </tbody>
           <tfoot>
-            <tr style={{ borderTop: '1px solid #222' }}>
-              <td colSpan={2} style={{ fontWeight: 600, color: '#666', fontSize: '11px', paddingTop: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total</td>
+            <tr style={{ borderTop: '1px solid var(--border)' }}>
+              <td colSpan={2} style={{ fontWeight: 600, color: 'var(--text-muted)', fontSize: '11px', paddingTop: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total</td>
               <td style={{ textAlign: 'right', fontWeight: 700, paddingTop: '8px' }}>{totalInv}</td>
               <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--primary)', paddingTop: '8px' }}>{fmtAED(grandTotal)}</td>
-              <td style={{ textAlign: 'right', fontWeight: 700, color: grandOverdue > 0 ? '#ef4444' : '#444', paddingTop: '8px' }}>
-                {grandOverdue > 0 ? fmtAED(grandOverdue) : '—'}
+              <td style={{ textAlign: 'right', fontWeight: 700, color: grandOverdue > 0 ? '#b42318' : 'var(--text-muted)', paddingTop: '8px' }}>
+                {grandOverdue > 0 ? fmtAED(grandOverdue) : '-'}
               </td>
             </tr>
           </tfoot>
@@ -468,6 +566,7 @@ export default function Dashboard() {
   const [showCreate, setShowCreate] = useState(false);
   const [invoices, setInvoices] = useState([]);
   const [suppliers, setSuppliers] = useState([]);
+  const [periodDays, setPeriodDays] = useState(7);
 
   useEffect(() => { loadTickets(); }, []);
 
@@ -487,75 +586,69 @@ export default function Dashboard() {
     }
   }
 
-  const today     = new Date();
+  const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const isAdmin      = user?.role === 'ADMIN';
-  const openTickets  = tickets.filter(t => t.status !== 'DONE');
-  const overdueTickets = tickets.filter(t => t.dueDate && new Date(t.dueDate) < today && t.status !== 'DONE');
-  const recent       = [...tickets].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)).slice(0, 7);
+  const isAdmin  = user?.role === 'ADMIN';
+  const period   = PERIODS.find(p => p.days === periodDays) || PERIODS[0];
+  const since    = new Date(today); since.setDate(today.getDate() - (period.days - 1));
+
+  const openCount     = tickets.filter(t => t.status !== 'DONE').length;
+  const overdueCount  = tickets.filter(t => t.dueDate && new Date(t.dueDate) < today && t.status !== 'DONE').length;
+  const criticalCount = tickets.filter(t => t.priority === 'CRITICAL' && t.status !== 'DONE').length;
+  const resolvedInPeriod = tickets.filter(t => t.status === 'DONE' && new Date(t.updatedAt) >= since).length;
+  const openedInPeriod   = tickets.filter(t => new Date(t.createdAt) >= since);
+  const openedDone       = openedInPeriod.filter(t => t.status === 'DONE').length;
+  const rate = openedInPeriod.length ? Math.round((openedDone / openedInPeriod.length) * 100) : null;
 
   if (loading) return <div className="loading">Loading...</div>;
 
-  const metrics = [
-    { value: openTickets.length,                                                              label: 'Open Tickets',    filter: 'open',     accent: '#7b8fff' },
-    { value: overdueTickets.length,                                                           label: 'Overdue Tickets', filter: 'overdue',  accent: '#ef4444' },
-    { value: tickets.filter(t => t.status === 'DONE').length,                                label: 'Resolved',        filter: 'resolved', accent: '#22c55e' },
-    { value: tickets.filter(t => t.priority === 'CRITICAL' && t.status !== 'DONE').length,   label: 'Critical Open',   filter: 'critical', accent: '#f97316' },
-  ];
+  const toList = filter => navigate(`/list?filter=${filter}`);
+  const todayLabel = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
   return (
-    <div className="page">
+    <div className="page dx-page">
 
-      {/* Page header */}
-      <div className="page-header">
-        <h1>Dashboard</h1>
-        <button className="btn btn-primary" onClick={() => setShowCreate(true)}>+ New Ticket</button>
-      </div>
-
-      {/* Row 1 — Metric cards */}
-      <div className="dashboard-metrics">
-        {metrics.map(m => (
-          <div
-            key={m.label}
-            className="metric-card"
-            onClick={() => navigate(`/list?filter=${m.filter}`)}
-            style={{ '--metric-accent': m.accent }}
-          >
-            <div style={{ fontSize: '26px', fontWeight: 700, color: m.accent, lineHeight: 1.1 }}>{m.value}</div>
-            <div style={{ fontSize: '12px', color: '#666', marginTop: '4px' }}>{m.label}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Row 2 — Recently updated (1fr) + Charts (2fr) */}
-      <div className="dashboard-main">
-
-        {/* Left — recently updated */}
+      <div className="dx-header">
         <div>
-          <p style={SECTION_LABEL}>Recently Updated</p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            {recent.length === 0
-              ? <p style={{ fontSize: '13px', color: '#444' }}>No tickets yet.</p>
-              : recent.map(t => (
-                  <RecentTicketCard key={t.id} ticket={t} onClick={() => setSelectedTicketId(t.id)} />
-                ))
-            }
-          </div>
+          <h1 className="dx-h1">Dashboard</h1>
+          <p className="dx-tagline">Your service desk at a glance</p>
         </div>
-
-        {/* Right — Donut + Line stacked */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <PriorityDonut tickets={tickets} />
-          <TrendLine tickets={tickets} />
+        <div className="dx-actions">
+          <span className="dx-chip"><Icon name="cal" size={18} />{todayLabel}</span>
+          <select className="dx-select" value={periodDays} onChange={e => setPeriodDays(Number(e.target.value))} aria-label="Period">
+            {PERIODS.map(p => <option key={p.days} value={p.days}>{p.label}</option>)}
+          </select>
+          <button className="btn btn-primary dx-new" onClick={() => setShowCreate(true)}>+ New ticket</button>
         </div>
-
       </div>
 
-      {/* Row 3 — Performance KPIs (all users) */}
-      <PerformanceKPIs tickets={tickets} />
+      <div className="dx-kpis">
+        <KpiCard icon="ticket" label="Open tickets" value={openCount} onClick={() => toList('open')} />
+        <KpiCard icon="alert" label="Overdue tickets" value={overdueCount}
+          sub={overdueCount ? 'Past their due date' : 'All on track'} tone={overdueCount ? 'bad' : null}
+          onClick={() => toList('overdue')} />
+        <KpiCard icon="check" label={period.days === 7 ? 'Resolved this week' : `Resolved, ${period.label.toLowerCase()}`}
+          value={resolvedInPeriod} onClick={() => toList('resolved')} />
+        <KpiCard icon="bars" label="Resolution rate" value={rate === null ? '-' : `${rate}%`}
+          sub={openedInPeriod.length ? `${openedDone} of ${openedInPeriod.length} tickets` : 'No tickets opened'}
+          onClick={() => toList('resolved')} />
+      </div>
 
-      {/* Row 4 — Admin only: 3 charts */}
+      <div className="dx-row">
+        <RecentTickets tickets={tickets} onOpen={setSelectedTicketId} />
+        <div className="dx-side">
+          <PriorityBars tickets={tickets} />
+          <DepartmentBars tickets={tickets} today={today} />
+        </div>
+      </div>
+
+      <TicketActivity tickets={tickets} period={period} />
+
+      <HealthBanner overdue={overdueCount} critical={criticalCount} onOpen={toList} />
+
+      {/* Admin only: the existing deeper charts and invoices */}
+      {/* Row 4 · Admin only: 3 charts */}
       {isAdmin && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginTop: '10px' }}>
           <AgentPerformance tickets={tickets} />
@@ -564,7 +657,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Row 5 — Admin only: Supplier Invoice Summary */}
+      {/* Row 5 · Admin only: Supplier Invoice Summary */}
       {isAdmin && (
         <SupplierInvoiceSummary
           invoices={invoices}

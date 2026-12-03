@@ -45,7 +45,7 @@ export default function SmartTextarea({ value, onChange, placeholder, rows = 3, 
           {loading ? '...' : '✨ Improve'}
         </button>
         {hint && (
-          <span style={{ fontSize: '11px', color: hint.includes('unavailable') ? '#ef4444' : '#888' }}>
+          <span style={{ fontSize: '11px', color: hint.includes('unavailable') ? '#ef4444' : 'var(--text-muted)' }}>
             {hint}
           </span>
         )}

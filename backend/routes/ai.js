@@ -4,10 +4,7 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_AI_API_KEY);
 
-function requireAuth(req, res, next) {
-  if (!req.session?.userId) return res.status(401).json({ error: 'Unauthorized' });
-  next();
-}
+const { requireAuth } = require('../middleware/auth');
 
 router.post('/correct', requireAuth, async (req, res) => {
   const { text } = req.body;

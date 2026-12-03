@@ -66,7 +66,7 @@ export default function CommentThread({ ticket, onUpdated }) {
                 <div key={log.id} className="activity-item" style={isDueDateChange ? { color: '#ef4444' } : undefined}>
                   <span className="activity-dot" style={isDueDateChange ? { background: '#ef4444' } : undefined} />
                   <span className="activity-text">
-                    {log.performedBy.name} — {log.action}
+                    {log.performedBy.name} · {log.action}
                   </span>
                   <span className="activity-time">{new Date(log.createdAt).toLocaleString()}</span>
                 </div>

@@ -12,7 +12,8 @@ router.get('/', requireAuth, async (req, res) => {
       ? { id: true, name: true, email: true, role: true, disabled: true, createdAt: true }
       : { id: true, name: true, email: true };
     const users = await req.prisma.user.findMany({
-      where: isAdmin ? {} : { disabled: false },
+      // Department portal logins live on the End users page, never in assignee lists.
+      where: isAdmin ? { role: { not: 'PORTAL' } } : { disabled: false, role: { not: 'PORTAL' } },
       select,
       orderBy: { name: 'asc' },
     });

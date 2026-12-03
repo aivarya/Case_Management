@@ -27,7 +27,7 @@ function fmtAmount(amount, currency) {
 }
 
 function fmt(dateStr) {
-  if (!dateStr) return '—';
+  if (!dateStr) return '-';
   return new Date(dateStr).toLocaleDateString();
 }
 
@@ -260,7 +260,7 @@ function InvoiceFormModal({ invoice, suppliers, onClose, onSaved }) {
           <div className="form-group">
             <label className="form-label">Supplier *</label>
             <select className="select" value={form.supplierId} onChange={e => set('supplierId', e.target.value)}>
-              <option value="">— Select Supplier —</option>
+              <option value="">Select supplier</option>
               {suppliers.map(s => (
                 <option key={s.id} value={s.id}>{s.name}</option>
               ))}
@@ -452,7 +452,7 @@ function InvoiceTracker({ suppliers }) {
                           )}
                         </div>
                       </td>
-                      <td style={{ maxWidth: 180, fontSize: '0.82rem', color: 'var(--text-muted)' }}>{inv.remarksFromAccounts || '—'}</td>
+                      <td style={{ maxWidth: 180, fontSize: '0.82rem', color: 'var(--text-muted)' }}>{inv.remarksFromAccounts || '-'}</td>
                       <td>
                         <div style={{ display: 'flex', gap: '0.5rem' }}>
                           <button className="btn btn-ghost btn-sm" onClick={() => { setEditInvoice(inv); setShowForm(true); }}>Edit</button>

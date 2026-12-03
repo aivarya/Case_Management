@@ -10,6 +10,11 @@ import ListView from './pages/ListView';
 import AdminPanel from './pages/AdminPanel';
 import InvoicePage from './pages/InvoicePage';
 import CompassPage from './pages/CompassPage';
+import MyDay from './pages/MyDay';
+import TimeReport from './pages/TimeReport';
+import ChecksSchedule from './pages/ChecksSchedule';
+import EndUsers from './pages/EndUsers';
+import PortalPage from './pages/PortalPage';
 
 export const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
@@ -20,8 +25,18 @@ function ProtectedRoute({ children, adminOnly = false }) {
 
   if (loading) return <div className="loading">Loading...</div>;
   if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
+  // A department login only ever sees the portal.
+  if (user.role === 'PORTAL') return <Navigate to="/portal" replace />;
   if (adminOnly && user.role !== 'ADMIN') return <Navigate to="/" replace />;
   return children;
+}
+
+function PortalRoute() {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="loading">Loading...</div>;
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.role !== 'PORTAL') return <Navigate to="/" replace />;
+  return <PortalPage />;
 }
 
 function Layout({ children }) {
@@ -84,6 +99,27 @@ export default function App() {
               <Layout><CompassPage /></Layout>
             </ProtectedRoute>
           } />
+          <Route path="/myday" element={
+            <ProtectedRoute>
+              <Layout><MyDay /></Layout>
+            </ProtectedRoute>
+          } />
+          <Route path="/time" element={
+            <ProtectedRoute adminOnly>
+              <Layout><TimeReport /></Layout>
+            </ProtectedRoute>
+          } />
+          <Route path="/checks" element={
+            <ProtectedRoute adminOnly>
+              <Layout><ChecksSchedule /></Layout>
+            </ProtectedRoute>
+          } />
+          <Route path="/endusers" element={
+            <ProtectedRoute>
+              <Layout><EndUsers /></Layout>
+            </ProtectedRoute>
+          } />
+          <Route path="/portal" element={<PortalRoute />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

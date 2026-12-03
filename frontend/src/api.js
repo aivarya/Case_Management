@@ -65,4 +65,39 @@ export const api = {
   // CW Compass (admin only)
   getCompass: () => request('/compass'),
   syncCompass: () => request('/compass/sync', { method: 'POST' }),
+
+  // Timer
+  getTimer: (id) => request(`/tickets/${id}/timer`),
+  startTimer: (id) => request(`/tickets/${id}/start`, { method: 'POST' }),
+  pauseTimer: (id, reason) => request(`/tickets/${id}/pause`, { method: 'POST', body: JSON.stringify({ reason }) }),
+  finishTicket: (id, data) => request(`/tickets/${id}/finish`, { method: 'POST', body: JSON.stringify(data) }),
+  addTime: (id, minutes, note) => request(`/tickets/${id}/time`, { method: 'POST', body: JSON.stringify({ minutes, note }) }),
+
+  // Recurring checks
+  getChecks: () => request('/checks'),
+  createCheck: (data) => request('/checks', { method: 'POST', body: JSON.stringify(data) }),
+  updateCheck: (id, data) => request(`/checks/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  deleteCheck: (id) => request(`/checks/${id}`, { method: 'DELETE' }),
+
+  // Reports
+  getMyDay: () => request('/reports/myday'),
+  getWeekReport: (start) => request(`/reports/week${start ? `?start=${start}` : ''}`),
+
+  // Departments, their contacts and their portal login (agents and admins)
+  getDepartments: () => request('/departments'),
+  createDepartment: (name) => request('/departments', { method: 'POST', body: JSON.stringify({ name }) }),
+  updateDepartment: (id, data) => request(`/departments/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  getDepartmentContacts: (id) => request(`/departments/${id}/contacts`),
+  addDepartmentContact: (id, data) => request(`/departments/${id}/contacts`, { method: 'POST', body: JSON.stringify(data) }),
+  createPortalLogin: (deptId, data) => request(`/departments/${deptId}/login`, { method: 'POST', body: JSON.stringify(data) }),
+  updatePortalLogin: (userId, data) => request(`/departments/login/${userId}`, { method: 'PATCH', body: JSON.stringify(data) }),
+
+  // Department portal (portal logins only)
+  portalContacts: () => request('/portal/contacts'),
+  portalAddContact: (data) => request('/portal/contacts', { method: 'POST', body: JSON.stringify(data) }),
+  portalUpdateContact: (id, data) => request(`/portal/contacts/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  portalTickets: () => request('/portal/tickets'),
+  portalTicket: (id) => request(`/portal/tickets/${id}`),
+  portalRaise: (data) => request('/portal/tickets', { method: 'POST', body: JSON.stringify(data) }),
+  portalComment: (id, body, contactId) => request(`/portal/tickets/${id}/comments`, { method: 'POST', body: JSON.stringify({ body, contactId }) }),
 };

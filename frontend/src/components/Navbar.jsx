@@ -75,17 +75,19 @@ export default function Navbar() {
     <>
       <nav className="navbar">
         <div className="navbar-brand">
-          <span className="navbar-logo">🎫</span>
+          <img className="navbar-logo" src="/brand-mark.png" alt="Organic Foods and Cafe" />
           <span className="navbar-title">IT Case Manager</span>
         </div>
         <button className="navbar-hamburger" onClick={() => setMenuOpen(o => !o)} aria-label="Toggle menu">
           {menuOpen ? '✕' : '☰'}
         </button>
         <div className={`navbar-links${menuOpen ? ' open' : ''}`}>
+          <NavLink to="/myday" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>My day</NavLink>
           <NavLink to="/" end className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Dashboard</NavLink>
           <NavLink to="/kanban" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Kanban</NavLink>
           <NavLink to="/calendar" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Calendar</NavLink>
           <NavLink to="/list" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>List</NavLink>
+          <NavLink to="/endusers" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>End users</NavLink>
           {user?.role === 'ADMIN' && (
             <NavLink to="/invoices" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Invoices</NavLink>
           )}
@@ -93,7 +95,13 @@ export default function Navbar() {
             <NavLink to="/compass" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>CW Compass</NavLink>
           )}
           {user?.role === 'ADMIN' && (
-            <NavLink to="/admin" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Admin</NavLink>
+            <NavLink to="/time" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Time</NavLink>
+          )}
+          {user?.role === 'ADMIN' && (
+            <NavLink to="/checks" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Recurring checks</NavLink>
+          )}
+          {user?.role === 'ADMIN' && (
+            <NavLink to="/admin"className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Admin</NavLink>
           )}
         </div>
         <div className={`navbar-user${menuOpen ? ' open' : ''}`}>

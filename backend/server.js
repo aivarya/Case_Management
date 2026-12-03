@@ -12,7 +12,13 @@ const aiRoutes = require('./routes/ai');
 const supplierRoutes = require('./routes/suppliers');
 const invoiceRoutes = require('./routes/invoices');
 const compassRoutes = require('./routes/compass');
+const timerRoutes = require('./routes/timer');
+const checkRoutes = require('./routes/checks');
+const reportRoutes = require('./routes/reports');
+const departmentRoutes = require('./routes/departments');
+const portalRoutes = require('./routes/portal');
 const { startCompassSchedule } = require('./lib/compass');
+const { startCheckSchedule } = require('./lib/checks');
 
 const prisma = new PrismaClient();
 const app = express();
@@ -52,10 +58,16 @@ app.use('/api/ai', aiRoutes);
 app.use('/api/suppliers', supplierRoutes);
 app.use('/api/invoices', invoiceRoutes);
 app.use('/api/compass', compassRoutes);
+app.use('/api/tickets', timerRoutes);
+app.use('/api/checks', checkRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/departments', departmentRoutes);
+app.use('/api/portal', portalRoutes);
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
 app.listen(PORT, () => {
   console.log(`IT Case Manager API running on http://localhost:${PORT}`);
   startCompassSchedule(prisma);
+  startCheckSchedule(prisma);
 });

@@ -10,6 +10,7 @@ datasource db {
 enum Role {
   ADMIN
   AGENT
+  PORTAL // shared department or outlet login, sees only the department portal
 }
 
 enum Priority {
@@ -35,17 +36,31 @@ model User {
   disabled     Boolean       @default(false)
   createdAt    DateTime      @default(now())
 
+  // PORTAL logins only: the department the login belongs to, and the person who owns it
+  departmentId Int?
+  department   Department?   @relation(fields: [departmentId], references: [id])
+  ownerMobile  String?
+
   createdTickets  Ticket[]      @relation("CreatedBy")
   assignedTickets Ticket[]      @relation("AssignedTo")
   comments        Comment[]
   activityLogs    ActivityLog[]
+  timeEntries     TimeEntry[]
+  checksOwned     RecurringCheck[]
 }
 
 model Ticket {
   id          Int       @id @default(autoincrement())
   title       String
   description String?
-  requestor   String?
+  requestor   String?   // legacy, replaced by department; old values copied into reportedBy
+  channel     String?   // Reporting Channel: CALL, WALK_IN, WHATSAPP, EMAIL, SELF, PORTAL
+  reportedBy  String?   // end user who reported the issue (contact name kept as text)
+
+  departmentId Int?
+  department   Department? @relation(fields: [departmentId], references: [id])
+  contactId    Int?
+  contact      Contact?    @relation(fields: [contactId], references: [id], onDelete: SetNull)
   priority    Priority  @default(MEDIUM)
   status      Status    @default(TODO)
   resolution  String?
@@ -61,6 +76,86 @@ model Ticket {
 
   comments     Comment[]
   activityLog  ActivityLog[]
+  timeEntries  TimeEntry[]
+
+  // Recurring check tickets only
+  checkId      Int?
+  check        RecurringCheck? @relation(fields: [checkId], references: [id], onDelete: SetNull)
+  checkDate    String?   // Dubai calendar date the check ran for, YYYY-MM-DD
+  checkResult  Json?
+
+  @@unique([checkId, checkDate])
+}
+
+// A shop, outlet or back-office team. Replaces the free-text Requestor field.
+model Department {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  logins    User[]
+  contacts  Contact[]
+  tickets   Ticket[]
+}
+
+// A person in a department the IT team can reach (Point of Contact). Managed by the
+// department in the portal; agents can view and add. Removing one only hides it.
+model Contact {
+  id           Int      @id @default(autoincrement())
+  name         String
+  role         String?
+  mobile       String
+  email        String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  departmentId Int
+  department   Department @relation(fields: [departmentId], references: [id])
+  tickets      Ticket[]
+
+  @@index([departmentId])
+}
+
+// One row per stretch of time on a ticket. WORK is hands-on time, WAIT is a pause
+// with a reason. endedAt null means the stretch is still open.
+model TimeEntry {
+  id        Int       @id @default(autoincrement())
+  kind      String    // WORK or WAIT
+  reason    String?
+  startedAt DateTime
+  endedAt   DateTime?
+  manual    Boolean   @default(false)
+  note      String?
+  createdAt DateTime  @default(now())
+
+  ticketId  Int
+  ticket    Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User   @relation(fields: [userId], references: [id])
+
+  @@index([ticketId])
+  @@index([userId, endedAt])
+}
+
+// Admin-defined recurring check. The scheduler raises one ticket per due day.
+model RecurringCheck {
+  id         Int      @id @default(autoincrement())
+  name       String
+  kind       String   @default("GENERIC") // SCALES uses the scale check form
+  freq       String   @default("DAYS")    // DAYS or MONTHLY
+  days       Int[]                         // 0 = Mon ... 6 = Sun
+  monthDay   Int      @default(1)
+  timeMin    Int      @default(420)        // minutes after midnight, Dubai
+  slaMin     Int      @default(180)
+  escalate   Boolean  @default(true)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  assigneeId Int?     // null = any agent, whoever starts it
+  assignee   User?    @relation(fields: [assigneeId], references: [id])
+  tickets    Ticket[]
 }
 
 model Comment {

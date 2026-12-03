@@ -16,9 +16,9 @@ export default function Login() {
     setLoading(true);
     setError('');
     try {
-      const user = await api.login(email, password);
+      const user = await api.login(email.trim(), password);
       setUser(user);
-      navigate('/');
+      navigate(user?.role === 'PORTAL' ? '/portal' : '/');
     } catch (err) {
       setError(err.message || 'Invalid credentials');
     } finally {
@@ -30,19 +30,20 @@ export default function Login() {
     <div className="login-page">
       <div className="login-card">
         <div className="login-header">
-          <span className="login-logo">🎫</span>
+          <img className="login-logo" src="/brand-mark.png" alt="Organic Foods and Cafe" />
           <h1>IT Case Manager</h1>
           <p>Sign in to your account</p>
         </div>
         <form onSubmit={handleSubmit} className="login-form">
           <div className="form-group">
-            <label className="form-label">Email</label>
+            <label className="form-label">Email or department username</label>
             <input
-              type="email"
+              type="text"
               className="input"
+              autoCapitalize="none"
               value={email}
               onChange={e => setEmail(e.target.value)}
-              placeholder="you@company.com"
+              placeholder="you@company.com or szr"
               required
               autoFocus
             />
