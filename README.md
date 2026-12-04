@@ -2,17 +2,17 @@
 
 The OFC IT team's internal ticket system. Live at https://cms.organic-erp.com.
 
-Last updated: 3 Dec 2026 (department portal release, commit 53d4379).
+Last updated: 4 Dec 2026 (IT Section release, commits 5a093d5 and 34b1d79).
 
 ## What it does
 
 **For agents and admins**
 - **Dashboard:** open, overdue and resolved counts, tickets by priority, open tickets by department (green within due date, red overdue), and opened vs resolved for the last 7 days.
 - **Kanban:** Unassigned, To do, In progress, In review, Done. Drag to change status.
-- **List:** tabs (including Unassigned), filters, search, bulk assign and bulk status.
+- **List:** tabs (including Unassigned), filters (including IT Section, with a "No section" option), search, bulk assign and bulk status. The IT Section column sorts, is matched by search and is included in the Excel export.
 - **Calendar:** tickets by due date.
 - **Ticket screen:** Department, Reported By with the contact's call and email buttons, Reporting Channel, timer, comments, activity, resolution.
-- **IT Section** (ERP, E-Com, Infra, Retail): filled from the assignee. Thahir (E-Com) and Santhosh (ERP) are defaults that can be changed per ticket; Naseef (Infra) and Visakh (Retail) are fixed. Rule in `backend/lib/sections.js`, home sections on the `User` row.
+- **IT Section** (ERP, E-Com, Infra, Retail): which IT team owns the work. Department says who raised the issue; IT Section says who in IT handles it. See "How IT Section works" below.
 - **My day** and **Time report:** time worked per ticket and per agent.
 - **Recurring checks:** scheduled checks that raise tickets on their own (channel "Scheduled").
 - **End users:** departments, their portal logins and their contacts.
@@ -42,12 +42,31 @@ Rules worth knowing:
 - Agents cannot choose Portal or Scheduled as a channel; those are set by the system.
 - No email alerts yet (agreed as out of scope for this release).
 
+## How IT Section works
+
+Each IT agent has a home section. Assigning a ticket to them fills the section in.
+
+| Agent | Section | Can be changed on a ticket? |
+|---|---|---|
+| Thahir | E-Com | Yes (default only) |
+| Santhosh | ERP | Yes (default only) |
+| Naseef | Infra | No, fixed |
+| Visakh | Retail | No, fixed |
+
+- For a fixed agent the field is greyed out, and the server enforces the same rule, so an API call cannot override it.
+- An unassigned ticket can have a section picked by hand.
+- The rule applies wherever a ticket gets an assignee: the form, Assign to me / Assign to..., bulk assign, pressing Start on an unassigned ticket, recurring checks and follow-up tickets. It lives in one place, `backend/lib/sections.js`.
+- A section change is written to the ticket's activity history.
+- Home sections are set on the `User` row (`section`, `sectionFixed`). There is no admin screen for them yet; change them in the database.
+- Existing tickets were back-filled from their assignee on 4 Dec 2026: 834 E-Com, 901 ERP, 281 Infra, 609 Retail, 18 unassigned left blank. Older tickets of Thahir and Santhosh may sit in the wrong one of their two sections.
+
 ## Data model (main points)
 
 - `Role`: ADMIN, AGENT, PORTAL. A PORTAL user has a `departmentId` and an `ownerMobile`.
 - `Department`: name (unique), active.
 - `Contact`: name, role, mobile, email, active, belongs to a department.
 - `Ticket`: `departmentId`, `contactId`, `reportedBy` (text), `channel` (CALL, WALK_IN, WHATSAPP, EMAIL, SELF, PORTAL, SCHEDULED), status TODO, IN_PROGRESS, IN_REVIEW, DONE, priority LOW, MEDIUM, HIGH, CRITICAL.
+- `Ticket.section` and `User.section`: ERP, ECOM, INFRA, RETAIL (nullable). `User.sectionFixed` marks a fixed home section. Added by migration `20261204000001_it_section` (columns only, matched the four agents by id and name).
 - The old `requestor` column is kept but no longer used. Migration `20261203000001_department_portal` copied each old Requestor name into Reported By. Department is blank on old tickets until an agent fills it in.
 
 ## Code layout
@@ -104,6 +123,8 @@ Never commit `certs/`, `.pem` files or `staging/`.
 
 | Date | Change |
 |---|---|
+| 4 Dec 2026 (later) | IT Section filter, sortable column, search match and Excel export column on the List view (commit 34b1d79). Frontend only, no backup needed. |
+| 4 Dec 2026 | IT Section (ERP, E-Com, Infra, Retail) on tickets, filled from the assignee; Naseef and Visakh fixed, Thahir and Santhosh changeable (commit 5a093d5). Pre-deploy backup `casemgmt-predeploy-section-20261204-0504.sql.gz`. |
 | 3 Dec 2026 (later) | Disabled users hidden from the Assignee filters on Kanban, Calendar and List, and from List's bulk "Set assignee" (commit 31f02d4). Pre-deploy backup `casemgmt-predeploy-hidedisabled-20261203-1439.sql.gz`. |
 | 3 Dec 2026 | Department portal, End users, Unassigned queue, Assign to me / Assign to..., Department replaces Requestor, portal ticket history, first due date without a reason, dashboard "Open tickets by department". Also timer, My day, Time report, Recurring checks and the redesigned Dashboard, Kanban, Calendar, List and ticket screens. Placeholder accounts admin@company.com and test@ofc.com removed; seed no longer re-creates the default admin on every restart. Pre-deploy backup `casemgmt-predeploy-portal-20261203-0819.sql.gz`. |
 | Oct 2026 | CW Compass sync. |
@@ -114,4 +135,6 @@ Never commit `certs/`, `.pem` files or `staging/`.
 
 - Create the real department logins on live (SZR, Greens and the other outlets).
 - Fill Department on old tickets as agents touch them.
+- Correct the section on older Thahir and Santhosh tickets where the back-fill guessed wrong.
+- IT Section is not yet on Kanban or the Dashboard (a "tickets by section" chart is the obvious next step), and has no admin screen.
 - Not built yet: Type / Site / System fields, a sidebar, stopping the timer when a ticket is reassigned, email alerts.
