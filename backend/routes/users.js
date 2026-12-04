@@ -9,8 +9,8 @@ router.get('/', requireAuth, async (req, res) => {
     // Agents get a minimal list for assignment; admins get full details
     const isAdmin = req.session.role === 'ADMIN';
     const select = isAdmin
-      ? { id: true, name: true, email: true, role: true, disabled: true, createdAt: true }
-      : { id: true, name: true, email: true };
+      ? { id: true, name: true, email: true, role: true, disabled: true, createdAt: true, section: true, sectionFixed: true }
+      : { id: true, name: true, email: true, section: true, sectionFixed: true };
     const users = await req.prisma.user.findMany({
       // Department portal logins live on the End users page, never in assignee lists.
       where: isAdmin ? { role: { not: 'PORTAL' } } : { disabled: false, role: { not: 'PORTAL' } },

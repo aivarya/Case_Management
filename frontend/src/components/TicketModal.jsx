@@ -5,6 +5,7 @@ import SmartTextarea from './SmartTextarea';
 import { CHANNELS, channelLabel, PAUSE_REASONS, WAIT_REASONS, fmtDur, fmtClock, dubaiTime, dubaiDate } from '../worktime';
 import { useAuth } from '../App';
 import DeptFields from './DeptFields';
+import SectionField, { withAssignee } from './SectionField';
 
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 const STATUSES = ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'];
@@ -86,6 +87,7 @@ export default function TicketModal({ ticketId, onClose, onUpdated }) {
         status: t.status,
         resolution: t.resolution || '',
         assignedToId: t.assignedTo?.id || '',
+        section: t.section || '',
         dueDate: t.dueDate ? t.dueDate.split('T')[0] : '',
       });
       setDueDateReason('');
@@ -133,6 +135,7 @@ export default function TicketModal({ ticketId, onClose, onUpdated }) {
         departmentId: form.departmentId || null,
         contactId: form.contactId || null,
         assignedToId: form.assignedToId || null,
+        section: form.section || null,
         dueDate: form.dueDate || null,
         resolution: form.resolution || null,
         ...(dueDateChanged && { dueDateChangeReason: dueDateReason.trim() }),
@@ -313,11 +316,12 @@ export default function TicketModal({ ticketId, onClose, onUpdated }) {
                 </select>
               </label>
               <label className="tk-field">Assigned to
-                <select className="select" value={form.assignedToId || ''} onChange={e => setForm(f => ({ ...f, assignedToId: e.target.value }))}>
+                <select className="select" value={form.assignedToId || ''} onChange={e => setForm(f => withAssignee(f, e.target.value, users))}>
                   <option value="">Unassigned</option>
                   {users.filter(u => !u.disabled).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
                 </select>
               </label>
+              <SectionField form={form} setForm={setForm} users={users} />
               <label className="tk-field">Due date
                 <input type="date" className="input" value={form.dueDate || ''} onChange={e => setForm(f => ({ ...f, dueDate: e.target.value }))} />
               </label>

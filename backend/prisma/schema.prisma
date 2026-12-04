@@ -41,6 +41,11 @@ model User {
   department   Department?   @relation(fields: [departmentId], references: [id])
   ownerMobile  String?
 
+  // IT team members: home IT section (ERP, ECOM, INFRA, RETAIL). Assigning a ticket to them
+  // fills it in. sectionFixed: their tickets always take this section and it cannot be changed.
+  section      String?
+  sectionFixed Boolean       @default(false)
+
   createdTickets  Ticket[]      @relation("CreatedBy")
   assignedTickets Ticket[]      @relation("AssignedTo")
   comments        Comment[]
@@ -56,6 +61,7 @@ model Ticket {
   requestor   String?   // legacy, replaced by department; old values copied into reportedBy
   channel     String?   // Reporting Channel: CALL, WALK_IN, WHATSAPP, EMAIL, SELF, PORTAL
   reportedBy  String?   // end user who reported the issue (contact name kept as text)
+  section     String?   // IT section that owns the work: ERP, ECOM, INFRA, RETAIL
 
   departmentId Int?
   department   Department? @relation(fields: [departmentId], references: [id])

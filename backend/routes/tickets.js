@@ -1,6 +1,7 @@
 const express = require('express');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 const { resolutionProblem, timerState } = require('../lib/worktime');
+const { resolveSection, SECTION_LABEL } = require('../lib/sections');
 
 const CHANNELS = ['CALL', 'WALK_IN', 'WHATSAPP', 'EMAIL', 'SELF', 'SCHEDULED', 'PORTAL'];
 const channelOf = c => (CHANNELS.includes(c) ? c : null);
@@ -68,6 +69,7 @@ router.post('/', requireAuth, async (req, res) => {
 
   try {
     const links = await linkFields(req.prisma, req.body);
+    const section = await resolveSection(req.prisma, req.body);
     const ticket = await req.prisma.ticket.create({
       data: {
         title,
@@ -76,6 +78,7 @@ router.post('/', requireAuth, async (req, res) => {
         channel: channelOf(channel),
         reportedBy: (reportedBy || '').trim() || null,
         ...links,
+        section: section ?? null,
         priority: priority || 'MEDIUM',
         status: status || 'TODO',
         dueDate: dueDate ? new Date(dueDate) : null,
@@ -149,6 +152,7 @@ router.patch('/:id', requireAuth, async (req, res) => {
     }
 
     const links = await linkFields(req.prisma, req.body, existing);
+    const section = await resolveSection(req.prisma, req.body, existing);
     const updated = await req.prisma.ticket.update({
       where: { id: ticketId },
       data: {
@@ -158,6 +162,7 @@ router.patch('/:id', requireAuth, async (req, res) => {
         ...(channel !== undefined && { channel: channelOf(channel) }),
         ...(reportedBy !== undefined && { reportedBy: (reportedBy || '').trim() || null }),
         ...links,
+        ...(section !== undefined && { section }),
         ...(priority !== undefined && { priority }),
         ...(status !== undefined && { status }),
         ...(resolution !== undefined && { resolution }),
@@ -166,6 +171,13 @@ router.patch('/:id', requireAuth, async (req, res) => {
       },
       include: PEOPLE,
     });
+
+    if ((existing.section || null) !== (updated.section || null)) {
+      const lbl = v => SECTION_LABEL[v] || 'none';
+      await req.prisma.activityLog.create({
+        data: { action: `Section changed from ${lbl(existing.section)} to ${lbl(updated.section)}`, ticketId, performedById: req.session.userId },
+      });
+    }
 
     if (existing.priority !== updated.priority) {
       await req.prisma.activityLog.create({

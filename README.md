@@ -1,112 +1,117 @@
 # IT Case Manager
 
-A modern, internal case management system for IT departments — similar to Jira or Monday.com.
+The OFC IT team's internal ticket system. Live at https://cms.organic-erp.com.
 
-## Features
+Last updated: 3 Dec 2026 (department portal release, commit 53d4379).
 
-- **Ticket Management** — Create, assign, and track IT cases with priority levels and due dates
-- **Kanban Board** — Drag-and-drop tickets across To Do / In Progress / In Review / Done
-- **Calendar View** — Monthly calendar showing tickets by due date, color-coded by priority
-- **Comments & Activity** — Thread comments on tickets; status changes auto-logged
-- **Role-Based Auth** — Admin and Agent roles with session-based login
-- **Admin Panel** — Create team members and manage roles
+## What it does
 
-## Tech Stack
+**For agents and admins**
+- **Dashboard:** open, overdue and resolved counts, tickets by priority, open tickets by department (green within due date, red overdue), and opened vs resolved for the last 7 days.
+- **Kanban:** Unassigned, To do, In progress, In review, Done. Drag to change status.
+- **List:** tabs (including Unassigned), filters, search, bulk assign and bulk status.
+- **Calendar:** tickets by due date.
+- **Ticket screen:** Department, Reported By with the contact's call and email buttons, Reporting Channel, timer, comments, activity, resolution.
+- **IT Section** (ERP, E-Com, Infra, Retail): filled from the assignee. Thahir (E-Com) and Santhosh (ERP) are defaults that can be changed per ticket; Naseef (Infra) and Visakh (Retail) are fixed. Rule in `backend/lib/sections.js`, home sections on the `User` row.
+- **My day** and **Time report:** time worked per ticket and per agent.
+- **Recurring checks:** scheduled checks that raise tickets on their own (channel "Scheduled").
+- **End users:** departments, their portal logins and their contacts.
+- **Admin only:** Admin panel (staff accounts), Suppliers, Invoices, CW Compass sync.
 
-- **Frontend:** React 18 + Vite + React Router + @hello-pangea/dnd + react-big-calendar
-- **Backend:** Node.js + Express
-- **Database:** PostgreSQL + Prisma ORM
-- **Auth:** express-session + bcryptjs
+**For departments (the portal)**
+- One shared login per department or outlet (SZR, Greens and so on), owned by the division head.
+- **Raise a ticket:** pick your own name under "Reported by", choose Low, Medium or High urgency. Department and the Portal channel are set automatically, and the ticket arrives unassigned.
+- **Our tickets:** every ticket of that department, with a plain-language History, the "What IT did" resolution and comments. The department can comment but cannot change status, urgency or assignee.
+- **Contacts:** the division head adds the people who may raise tickets (name and mobile required, role and email optional).
 
-## Prerequisites
+## How the portal works
 
-- Node.js 18+
-- PostgreSQL running locally (or a connection string to a hosted instance)
+1. An agent or admin goes to **End users**, creates the department and its login. The login owner is added as the first contact.
+2. The division head logs in and adds the department's contacts.
+3. Anyone with the shared login raises a ticket and picks their own name.
+4. The ticket lands in **Unassigned** on Kanban and List, visible to every agent.
+5. An agent clicks **Assign to me**, or **Assign to...** another agent. From there the normal flow applies.
 
-## Setup
+Rules worth knowing:
+- **Unassigned** means every To do ticket with no owner, not only portal tickets.
+- On a portal ticket with no due date, the agent's first due date needs **no reason**. Every later change asks for one, as before.
+- The portal History hides internal entries: due-date reasons, time added by hand and blocked close attempts.
+- Removing a contact only hides it from the dropdown; old tickets keep the name.
+- Departments without a login (Finance, HR and other back-office teams) can still be picked on tickets by agents.
+- Portal logins are blocked from every staff page and API, and only ever see their own department's tickets. A disabled login is locked out on its next request.
+- Agents cannot choose Portal or Scheduled as a channel; those are set by the system.
+- No email alerts yet (agreed as out of scope for this release).
 
-### 1. Configure environment
+## Data model (main points)
 
-```bash
-cp .env.example .env
-```
+- `Role`: ADMIN, AGENT, PORTAL. A PORTAL user has a `departmentId` and an `ownerMobile`.
+- `Department`: name (unique), active.
+- `Contact`: name, role, mobile, email, active, belongs to a department.
+- `Ticket`: `departmentId`, `contactId`, `reportedBy` (text), `channel` (CALL, WALK_IN, WHATSAPP, EMAIL, SELF, PORTAL, SCHEDULED), status TODO, IN_PROGRESS, IN_REVIEW, DONE, priority LOW, MEDIUM, HIGH, CRITICAL.
+- The old `requestor` column is kept but no longer used. Migration `20261203000001_department_portal` copied each old Requestor name into Reported By. Department is blank on old tickets until an agent fills it in.
 
-Edit `.env`:
-```
-DATABASE_URL="postgresql://YOUR_USER:YOUR_PASSWORD@localhost:5432/it_case_manager"
-SESSION_SECRET="generate-a-long-random-string-here"
-PORT=3001
-```
-
-### 2. Install backend dependencies & run migrations
-
-```bash
-cd backend
-npm install
-npx prisma migrate dev --name init
-```
-
-### 3. Seed the first admin user
-
-```bash
-node seed.js
-```
-
-This creates: `admin@company.com` / `admin123`
-**Change the password after first login via the Admin Panel.**
-
-### 4. Start the backend
-
-```bash
-node server.js
-# or for development with auto-reload:
-npm run dev
-```
-
-### 5. Install frontend dependencies & start dev server
-
-```bash
-cd ../frontend
-npm install
-npm run dev
-```
-
-### 6. Open the app
-
-Visit [http://localhost:5173](http://localhost:5173)
-
-Log in with `admin@company.com` / `admin123`
-
-## Project Structure
+## Code layout
 
 ```
-case-management-app/
-├── .env.example
-├── README.md
-├── backend/
-│   ├── server.js          # Express app entry point
-│   ├── seed.js            # Database seeder
-│   ├── package.json
-│   ├── prisma/
-│   │   └── schema.prisma  # Database schema
-│   ├── routes/
-│   │   ├── auth.js        # Login, logout, session
-│   │   ├── tickets.js     # CRUD for tickets
-│   │   ├── users.js       # User management (admin)
-│   │   └── comments.js    # Comments on tickets
-│   └── middleware/
-│       └── auth.js        # requireAuth, requireAdmin
-└── frontend/
-    └── src/
-        ├── App.jsx         # Router + AuthContext
-        ├── api.js          # Fetch wrapper
-        ├── pages/          # Dashboard, Kanban, Calendar, Admin, Login
-        ├── components/     # Navbar, TicketCard, TicketModal, CommentThread
-        └── styles/         # global.css
+backend/
+  server.js            Express entry, mounts every route under /api
+  seed.js              Creates admin@company.com ONLY when no admin exists
+  middleware/auth.js   requireAuth / requireAdmin (staff only), requirePortal
+  prisma/              schema.prisma and migrations
+  routes/
+    tickets.js         tickets CRUD, department and contact fields, unassigned queue
+    departments.js     staff side: departments, contacts, portal logins
+    portal.js          portal side: contacts, tickets, history, comments
+    timer.js, reports.js, checks.js, comments.js, users.js, auth.js
+    suppliers.js, invoices.js, compass.js, ai.js
+frontend/src/
+  pages/               Dashboard, KanbanBoard, ListView, CalendarView, MyDay,
+                       TimeReport, ChecksSchedule, EndUsers, PortalPage,
+                       CreateTicketForm, AdminPanel, Login, ...
+  components/          TicketModal, DeptFields, TicketCard, TicketTimer, Navbar, ...
+  styles/global.css    FMS light theme (green #0A5C2E on cream #F6F4EE)
+staging/               local test copy scripts (git-ignored)
 ```
 
-## Production Notes
+Portal logins use a username (for example `szr`), staff use their email. Both go through the same login page; portal users are sent straight to `/portal`.
 
-- Set `cookie.secure: true` in `server.js` when running behind HTTPS
-- Use a proper session store (e.g. `connect-pg-simple`) for production instead of the default in-memory store
-- Run `npm run build` in the frontend directory and serve the `dist/` folder via a static file server or CDN
+## Staging (on Sreyas's PC)
+
+Test every change here before live.
+
+- `staging/start.ps1` starts the local copy: database on port 5433, backend on 3001, frontend on http://localhost:5173.
+- `staging/stop.ps1` stops it.
+- `staging/refresh-db.ps1` replaces the staging database with a copy of live (read-only on live). Stop the staging backend first. This wipes all test data, including the test logins below, which then need re-creating.
+- Test logins: `stg-agent@test.local` and `stg-admin@test.local`, password `stagingtest`. Department logins are whatever you create under End users.
+- Build check: `npx vite build` in `frontend/`.
+
+## Deploying to live
+
+Live runs in Docker on the EC2 server (54.169.119.103): containers `db`, `backend`, `frontend` and `nginx`. Database migrations run automatically when the backend starts.
+
+1. Test on staging.
+2. Commit and push to GitHub `main` (aivarya account).
+3. SSH in with the `Case_Management.pem` key as `ubuntu`, then `cd ~/Case_Management`.
+4. **Back up first:**
+   `docker compose exec -T db pg_dump -U postgres casemgmt | gzip > ~/backups/casemgmt-<label>-<date>.sql.gz`
+   Keep a copy on this PC in `staging/live-backups/`.
+5. `git pull --ff-only origin main && docker compose up -d --build backend frontend`
+6. Check `docker compose logs backend` shows the migrations applied, then open the site and log in.
+
+Never commit `certs/`, `.pem` files or `staging/`.
+
+## Release history
+
+| Date | Change |
+|---|---|
+| 3 Dec 2026 (later) | Disabled users hidden from the Assignee filters on Kanban, Calendar and List, and from List's bulk "Set assignee" (commit 31f02d4). Pre-deploy backup `casemgmt-predeploy-hidedisabled-20261203-1439.sql.gz`. |
+| 3 Dec 2026 | Department portal, End users, Unassigned queue, Assign to me / Assign to..., Department replaces Requestor, portal ticket history, first due date without a reason, dashboard "Open tickets by department". Also timer, My day, Time report, Recurring checks and the redesigned Dashboard, Kanban, Calendar, List and ticket screens. Placeholder accounts admin@company.com and test@ofc.com removed; seed no longer re-creates the default admin on every restart. Pre-deploy backup `casemgmt-predeploy-portal-20261203-0819.sql.gz`. |
+| Oct 2026 | CW Compass sync. |
+| Apr 2026 | Suppliers and invoices. |
+| Mar 2026 | First release: tickets, Kanban, Calendar, comments, admin panel. |
+
+## Open items
+
+- Create the real department logins on live (SZR, Greens and the other outlets).
+- Fill Department on old tickets as agents touch them.
+- Not built yet: Type / Site / System fields, a sidebar, stopping the timer when a ticket is reassigned, email alerts.

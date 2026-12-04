@@ -3,6 +3,7 @@
 const express = require('express');
 const { requireAuth } = require('../middleware/auth');
 const { PAUSE_REASONS, resolutionProblem, timerState } = require('../lib/worktime');
+const { resolveSection } = require('../lib/sections');
 const router = express.Router();
 
 const SCALE_WORDS = { ok: 'synced to all scales', pushed: 'pushed manually, now OK', failed: 'push failed' };
@@ -65,7 +66,11 @@ router.post('/:id/start', requireAuth, async (req, res) => {
     await prisma.timeEntry.create({ data: { kind: 'WORK', startedAt: now, ticketId: ticket.id, userId: me } });
     await prisma.ticket.update({
       where: { id: ticket.id },
-      data: { status: 'IN_PROGRESS', ...(!ticket.assignedToId && { assignedToId: me }) },
+      data: {
+        status: 'IN_PROGRESS',
+        ...(!ticket.assignedToId && { assignedToId: me }),
+        ...(!ticket.assignedToId && { section: (await resolveSection(prisma, { assignedToId: me }, ticket)) ?? ticket.section }),
+      },
     });
     await log(prisma, ticket.id, me, before.state === 'PAUSED' ? `Resumed (was: ${before.reason})` : 'Started');
     res.json(await stateOf(prisma, ticket.id));
@@ -131,6 +136,7 @@ router.post('/:id/finish', requireAuth, async (req, res) => {
         status: 'DONE', resolution: resolution.trim(),
         ...(checkResult !== undefined && { checkResult }),
         ...(!ticket.assignedToId && { assignedToId: me }),
+        ...(!ticket.assignedToId && { section: (await resolveSection(prisma, { assignedToId: me }, ticket)) ?? ticket.section }),
       },
     });
     await log(prisma, ticket.id, me, 'Finished');
@@ -147,6 +153,7 @@ router.post('/:id/finish', requireAuth, async (req, res) => {
           description: `Raised from ${ticket.title} (#${ticket.id}).\n\nRemarks: ${followUp.remarks}`,
           channel: 'SELF', priority: 'HIGH', status: 'TODO',
           createdById: me, assignedToId: me,
+          section: (await resolveSection(prisma, { assignedToId: me })) ?? ticket.section ?? null,
         },
       });
       await log(prisma, t.id, me, `Created from scale check #${ticket.id}`);

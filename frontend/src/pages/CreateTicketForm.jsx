@@ -3,12 +3,13 @@ import { api } from '../api';
 import SmartTextarea from '../components/SmartTextarea';
 import { CHANNELS } from '../worktime';
 import DeptFields from '../components/DeptFields';
+import SectionField, { withAssignee } from '../components/SectionField';
 
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
 
 export default function CreateTicketForm({ onClose, onCreated }) {
-  const [form, setForm] = useState({ title: '', description: '', departmentId: '', contactId: '', channel: '', reportedBy: '', priority: 'MEDIUM', dueDate: '', assignedToId: '' });
+  const [form, setForm] = useState({ title: '', description: '', departmentId: '', contactId: '', channel: '', reportedBy: '', priority: 'MEDIUM', dueDate: '', assignedToId: '', section: '' });
   const [users, setUsers] = useState([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -29,6 +30,7 @@ export default function CreateTicketForm({ onClose, onCreated }) {
         departmentId: form.departmentId || null,
         contactId: form.contactId || null,
         assignedToId: form.assignedToId || null,
+        section: form.section || null,
         dueDate: form.dueDate || null,
       });
       onCreated();
@@ -73,11 +75,12 @@ export default function CreateTicketForm({ onClose, onCreated }) {
                 </select>
               </label>
               <label className="tk-field">Assigned to
-                <select className="select" value={form.assignedToId} onChange={e => set('assignedToId', e.target.value)}>
+                <select className="select" value={form.assignedToId} onChange={e => setForm(f => withAssignee(f, e.target.value, users))}>
                   <option value="">Unassigned</option>
                   {users.filter(u => !u.disabled).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
                 </select>
               </label>
+              <SectionField form={form} setForm={setForm} users={users} />
               <label className="tk-field">Due date
                 <input type="date" className="input" value={form.dueDate} onChange={e => set('dueDate', e.target.value)} />
               </label>

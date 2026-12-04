@@ -1,6 +1,7 @@
 // Recurring checks: every minute, raise today's ticket for each active check whose
 // time has come. The unique (checkId, checkDate) index makes this safe to run twice.
 const { dubaiParts, dubaiInstant, hm } = require('./worktime');
+const { resolveSection } = require('./sections');
 
 function isDueToday(check, today) {
   if (check.freq === 'MONTHLY') return today.monthDay === check.monthDay;
@@ -47,6 +48,7 @@ async function raiseDueChecks(prisma, now = new Date()) {
           dueDate: dubaiInstant(today.date, c.timeMin + c.slaMin),
           createdById: admin.id,
           assignedToId: c.assigneeId,
+          section: (await resolveSection(prisma, { assignedToId: c.assigneeId })) ?? null,
           checkId: c.id,
           checkDate: today.date,
         },
