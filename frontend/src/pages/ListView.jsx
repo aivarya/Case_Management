@@ -4,6 +4,7 @@ import { api } from '../api';
 import { useAuth } from '../App';
 import TicketModal from '../components/TicketModal';
 import CreateTicketForm from './CreateTicketForm';
+import { SECTIONS, sectionLabel } from '../components/SectionField';
 
 const PRIORITIES = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
 const PRIORITY_LABEL = { CRITICAL: 'Critical', HIGH: 'High', MEDIUM: 'Medium', LOW: 'Low' };
@@ -16,6 +17,7 @@ const PAGE_SIZES = [25, 50, 100];
 /* Optional columns. "Ticket" and the row menu are always shown. */
 const COLUMNS = [
   { id: 'department', label: 'Department' },
+  { id: 'section', label: 'IT Section' },
   { id: 'priority', label: 'Priority' },
   { id: 'status', label: 'Status' },
   { id: 'assignee', label: 'Assignee' },
@@ -23,7 +25,7 @@ const COLUMNS = [
   { id: 'created', label: 'Created' },
   { id: 'resolution', label: 'Resolution' },
 ];
-const DEFAULT_COLS = ['department', 'priority', 'status', 'assignee', 'due'];
+const DEFAULT_COLS = ['department', 'section', 'priority', 'status', 'assignee', 'due'];
 const COLS_KEY = 'cm.list.columns';
 
 const todayDubai = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dubai' });
@@ -54,15 +56,23 @@ function loadCols() {
   try {
     const saved = JSON.parse(localStorage.getItem(COLS_KEY));
     // Requestor was renamed Department when the portal arrived.
-    if (Array.isArray(saved) && saved.length) return saved.map(c => (c === 'requestor' ? 'department' : c));
+    if (Array.isArray(saved) && saved.length) {
+      const cols = saved.map(c => (c === 'requestor' ? 'department' : c));
+      // Show the IT Section column once to people whose column choice predates it.
+      if (!localStorage.getItem('cm.list.sectionAdded')) {
+        localStorage.setItem('cm.list.sectionAdded', '1');
+        if (!cols.includes('section')) return COLUMNS.map(x => x.id).filter(x => x === 'section' || cols.includes(x));
+      }
+      return cols;
+    }
   } catch { /* ignore */ }
   return DEFAULT_COLS;
 }
 
 /* ---------- export ---------- */
-const EXPORT_HEADERS = ['Ticket ID', 'Title', 'Department', 'Reported By', 'Description', 'Priority', 'Status', 'Assigned To', 'Created By', 'Created', 'Due Date', 'Resolution'];
+const EXPORT_HEADERS = ['Ticket ID', 'Title', 'Department', 'IT Section', 'Reported By', 'Description', 'Priority', 'Status', 'Assigned To', 'Created By', 'Created', 'Due Date', 'Resolution'];
 const exportRows = (tickets) => tickets.map(t => [
-  t.id, t.title, t.department?.name || t.requestor || '', t.reportedBy || '', t.description || '', PRIORITY_LABEL[t.priority] || t.priority,
+  t.id, t.title, t.department?.name || t.requestor || '', sectionLabel(t.section), t.reportedBy || '', t.description || '', PRIORITY_LABEL[t.priority] || t.priority,
   STATUS_LABEL[t.status] || t.status, t.assignedTo?.name || '', t.createdBy?.name || '',
   createdText(t.createdAt), t.dueDate ? dueText(t.dueDate) : '', t.resolution || '',
 ]);
@@ -145,6 +155,7 @@ export default function ListView() {
   const [status, setStatus] = useState('');
   const [priority, setPriority] = useState(initial.priority);
   const [assignee, setAssignee] = useState('');
+  const [section, setSection] = useState('');
   const [sortBy, setSortBy] = useState({ field: 'created', dir: 'desc' });
   const [cols, setCols] = useState(loadCols);
   const [pageSize, setPageSize] = useState(25);
@@ -158,7 +169,7 @@ export default function ListView() {
     api.getUsers().then(setUsers).catch(() => {});
   }, []);
   useEffect(() => { localStorage.setItem(COLS_KEY, JSON.stringify(cols)); }, [cols]);
-  useEffect(() => { setPage(0); }, [tab, search, status, priority, assignee, pageSize, sortBy]);
+  useEffect(() => { setPage(0); }, [tab, search, status, priority, assignee, section, pageSize, sortBy]);
 
   async function loadTickets() {
     try {
@@ -176,13 +187,15 @@ export default function ListView() {
       if (priority && t.priority !== priority) return false;
       if (assignee === 'none' && t.assignedTo) return false;
       if (assignee && assignee !== 'none' && String(t.assignedTo?.id) !== assignee) return false;
+      if (section === 'none' && t.section) return false;
+      if (section && section !== 'none' && t.section !== section) return false;
       if (q) {
-        const hay = `${t.id} ${t.title} ${deptOf(t)} ${t.reportedBy || ''} ${t.assignedTo?.name || ''}`.toLowerCase();
+        const hay = `${t.id} ${t.title} ${deptOf(t)} ${sectionLabel(t.section)} ${t.reportedBy || ''} ${t.assignedTo?.name || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [tickets, search, status, priority, assignee]);
+  }, [tickets, search, status, priority, assignee, section]);
 
   const counts = useMemo(() => {
     let open = 0, done = 0, overdue = 0, unassigned = 0;
@@ -205,6 +218,7 @@ export default function ListView() {
     const key = {
       ticket: t => t.title.toLowerCase(),
       department: t => deptOf(t).toLowerCase(),
+      section: t => sectionLabel(t.section).toLowerCase() || '~',
       priority: t => PRIORITY_RANK[t.priority] ?? 9,
       status: t => STATUS_RANK[t.status] ?? 9,
       assignee: t => (t.assignedTo?.name || '~').toLowerCase(),
@@ -226,7 +240,7 @@ export default function ListView() {
   const from = rows.length ? safePage * pageSize + 1 : 0;
   const to = safePage * pageSize + pageRows.length;
 
-  const filtersOn = !!(search || status || priority || assignee);
+  const filtersOn = !!(search || status || priority || assignee || section);
   const show = (id) => cols.includes(id);
   const allOnPage = pageRows.length > 0 && pageRows.every(t => picked.has(t.id));
 
@@ -243,7 +257,7 @@ export default function ListView() {
       return n;
     });
   }
-  function clearFilters() { setSearch(''); setStatus(''); setPriority(''); setAssignee(''); }
+  function clearFilters() { setSearch(''); setStatus(''); setPriority(''); setAssignee(''); setSection(''); }
 
   async function bulkUpdate(data, what) {
     const ids = [...picked];
@@ -355,6 +369,11 @@ export default function ListView() {
             <option value="none">Unassigned</option>
             {users.filter(u => !u.disabled).map(u => <option key={u.id} value={String(u.id)}>{u.name}</option>)}
           </select>
+          <select className="select kb-filter" value={section} onChange={e => setSection(e.target.value)} aria-label="IT Section">
+            <option value="">IT Section</option>
+            <option value="none">No section</option>
+            {SECTIONS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+          </select>
           {filtersOn && <button type="button" className="lv-clear" onClick={clearFilters}>Clear filters</button>}
           <Popover className="lv-cols" button={(toggle) => (
             <button type="button" className="btn btn-ghost lv-btn" onClick={toggle}>
@@ -420,6 +439,7 @@ export default function ListView() {
                 </th>
                 <SortHead field="ticket">Ticket</SortHead>
                 {show('department') && <SortHead field="department">Department</SortHead>}
+                {show('section') && <SortHead field="section">IT Section</SortHead>}
                 {show('priority') && <SortHead field="priority">Priority</SortHead>}
                 {show('status') && <SortHead field="status">Status</SortHead>}
                 {show('assignee') && <SortHead field="assignee">Assignee</SortHead>}
@@ -451,6 +471,9 @@ export default function ListView() {
                     {show('department') && (
                       <td>{deptOf(t) || <span className="lv-muted">-</span>}
                         {t.reportedBy && <div className="lv-meta">{t.reportedBy}</div>}</td>
+                    )}
+                    {show('section') && (
+                      <td>{sectionLabel(t.section) || <span className="lv-muted">-</span>}</td>
                     )}
                     {show('priority') && (
                       <td><span className={`lv-tag kb-prio-${t.priority.toLowerCase()}`}>{PRIORITY_ICON[t.priority]}{PRIORITY_LABEL[t.priority]}</span></td>
