@@ -145,11 +145,74 @@ function GapDialog({ ticket, onClose, onDone }) {
   );
 }
 
+// Accept a flagged check on this PC (for example an IT admin who is a local admin).
+function ExcludeDialog({ pc, check, onClose, onDone }) {
+  const [reason, setReason] = useState('');
+  const [mode, setMode] = useState('CHANGE');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  async function submit(e) {
+    e.preventDefault();
+    if (!reason.trim()) return setError('Say why this is excluded');
+    setSaving(true); setError('');
+    try { await api.excludePcCheck(pc.id, { check: checkKey(check), mode, reason: reason.trim() }); onDone(); }
+    catch (err) { setError(err.message); setSaving(false); }
+  }
+
+  return (
+    <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className="modal modal-sm">
+        <div className="modal-header">
+          <h2>Exclude on {pc.name}</h2>
+          <button className="btn btn-ghost modal-close" onClick={onClose}>✕</button>
+        </div>
+        <form onSubmit={submit} style={{ padding: '1.5rem' }}>
+          <p style={{ marginTop: 0 }}><Badge status={check.status} /> <strong>{check.area} · {check.short || check.check}</strong></p>
+          <p style={{ color: '#6b7280', marginTop: 0 }}>{check.summary || check.detail}</p>
+          <p style={{ fontSize: '0.85rem', color: '#6b7280' }}>
+            Excluded checks stop counting as FAIL or WARN on this PC, leave Needs attention and never raise a gap.
+            Other PCs are not affected.
+          </p>
+          <div className="form-group">
+            <label className="form-label">Keep excluded</label>
+            <label style={{ display: 'block', marginBottom: '0.4rem' }}>
+              <input type="radio" checked={mode === 'CHANGE'} onChange={() => setMode('CHANGE')} />{' '}
+              <strong>Until the finding changes</strong>
+              <div style={{ fontSize: '0.82rem', color: '#6b7280', marginLeft: '1.4rem' }}>
+                Comes back if the PC reports something different, for example another remote tool or another local admin.
+              </div>
+            </label>
+            <label style={{ display: 'block' }}>
+              <input type="radio" checked={mode === 'ALWAYS'} onChange={() => setMode('ALWAYS')} />{' '}
+              <strong>Always</strong>
+              <div style={{ fontSize: '0.82rem', color: '#6b7280', marginLeft: '1.4rem' }}>
+                Ignored whatever the detail says, until you remove the exclusion.
+              </div>
+            </label>
+          </div>
+          <div className="form-group">
+            <label className="form-label">Reason</label>
+            <textarea className="input" rows={3} value={reason} onChange={e => setReason(e.target.value)} autoFocus
+              placeholder="For example: IT admin PC, TeamViewer is approved for support" />
+          </div>
+          {error && <p className="error-text">{error}</p>}
+          <div style={{ display: 'flex', gap: '0.75rem' }}>
+            <button className="btn btn-primary" type="submit" disabled={saving}>{saving ? 'Saving...' : 'Exclude'}</button>
+            <button className="btn btn-ghost" type="button" onClick={onClose}>Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 function PcDetail({ id, assignees, departments, onClose, onChanged }) {
   const [pc, setPc] = useState(null);
   const [report, setReport] = useState(0);
   const [raise, setRaise] = useState(null);
   const [gap, setGap] = useState(null);
+  const [exclude, setExclude] = useState(null);
   const [picked, setPicked] = useState(new Set());
   const [tab, setTab] = useState('attention');
   const [details, setDetails] = useState(false);
@@ -164,16 +227,22 @@ function PcDetail({ id, assignees, departments, onClose, onChanged }) {
     .forEach(t => (t.pcCheck || '').split('\n').filter(Boolean).forEach(k => openFor.set(k, t)));
   // Only the latest report's flagged checks without an open ticket can be selected.
   // Report-only checks (BitLocker) are shown but never assigned.
-  const selectable = report === 0 && r ? r.checks.filter(c => c.status !== 'OK' && !c.reportOnly && !openFor.has(checkKey(c))) : [];
-  const n = s => (r ? r.checks.filter(c => c.status === s).length : 0);
+  // Excluded checks are accepted by the admin: not counted, not assignable.
+  const selectable = report === 0 && r ? r.checks.filter(c => c.status !== 'OK' && !c.excluded && !c.reportOnly && !openFor.has(checkKey(c))) : [];
+  const n = s => (r ? r.checks.filter(c => c.status === s && !c.excluded).length : 0);
   const order = { FAIL: 0, WARN: 1, OK: 2 };
-  const rows = !r ? [] : (tab === 'attention' ? r.checks.filter(c => c.status !== 'OK') : r.checks)
-    .slice().sort((a, b) => order[a.status] - order[b.status]);
+  const rows = !r ? [] : (tab === 'attention' ? r.checks.filter(c => c.status !== 'OK' && !c.excluded) : r.checks)
+    .slice().sort((a, b) => (!!a.excluded - !!b.excluded) || order[a.status] - order[b.status]);
+  const nowFor = new Map((pc.reports[0]?.checks || []).map(c => [checkKey(c), c]));
+  async function unexclude(x) {
+    if (!window.confirm(`Remove the exclusion on "${x.checkKey}"? It counts again from now on.`)) return;
+    try { await api.removePcExclusion(pc.id, x.id); refresh(); } catch (err) { window.alert(err.message); }
+  }
   const allPicked = selectable.length > 0 && selectable.every(c => picked.has(checkKey(c)));
   const toggle = k => setPicked(s => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n; });
   const toggleAll = () => setPicked(allPicked ? new Set() : new Set(selectable.map(checkKey)));
   const chosen = selectable.filter(c => picked.has(checkKey(c)));
-  const refresh = () => { setRaise(null); setGap(null); setPicked(new Set()); load(); onChanged(); };
+  const refresh = () => { setRaise(null); setGap(null); setExclude(null); setPicked(new Set()); load(); onChanged(); };
 
   return (
     <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
@@ -230,7 +299,8 @@ function PcDetail({ id, assignees, departments, onClose, onChanged }) {
 
           {r && (
             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap' }}>
-              {[['attention', `Needs attention (${n('FAIL') + n('WARN')})`], ['all', `All checks (${r.checks.length})`]].map(([k, l]) => (
+              {[['attention', `Needs attention (${n('FAIL') + n('WARN')})`], ['all', `All checks (${r.checks.length})`],
+                ['excluded', `Excluded (${pc.exclusions.length})`]].map(([k, l]) => (
                 <button key={k} className={`btn btn-sm ${tab === k ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setTab(k)}>{l}</button>
               ))}
               {selectable.length > 0 && (
@@ -241,7 +311,35 @@ function PcDetail({ id, assignees, departments, onClose, onChanged }) {
             </div>
           )}
           {report > 0 && <p style={{ color: '#6b7280', fontSize: '0.85rem', marginTop: 0 }}>Older report: view only. Assign from the latest report.</p>}
-          {!r ? <p>No report yet.</p> : rows.length === 0 ? <p>All checks OK on this report.</p> : (
+          {tab === 'excluded' ? (pc.exclusions.length === 0 ? (
+            <p>Nothing excluded on this PC. Use Exclude on a flagged check to accept it here.</p>
+          ) : (
+            <table className="data-table">
+              <thead><tr><th>Check</th><th>Kept</th><th>Reason</th><th>By</th><th>Now</th><th></th></tr></thead>
+              <tbody>
+                {pc.exclusions.map(x => {
+                  const c = nowFor.get(x.checkKey);
+                  const now = !c ? 'Not in latest report' : c.status === 'OK' ? 'OK now'
+                    : c.excluded ? `Excluded (${c.status})` : 'Finding changed: counting again';
+                  return (
+                    <tr key={x.id}>
+                      <td title={x.detail || ''}>
+                        <div style={{ fontWeight: 600 }}>{c?.short || x.checkKey}</div>
+                        <div style={{ fontSize: '0.82rem', color: '#6b7280' }}>{x.detail}</div>
+                      </td>
+                      <td style={{ fontSize: '0.85rem' }}>{x.mode === 'ALWAYS' ? 'Always' : 'Until it changes'}</td>
+                      <td style={{ fontSize: '0.85rem' }}>{x.reason}</td>
+                      <td style={{ fontSize: '0.85rem', whiteSpace: 'nowrap' }}>{x.by || '?'}<br />{when(x.at)}</td>
+                      <td style={{ fontSize: '0.85rem', color: c && !c.excluded && c.status !== 'OK' ? COLOR.FAIL : undefined }}>{now}</td>
+                      <td style={{ textAlign: 'right' }}>
+                        <button className="btn btn-ghost btn-sm" onClick={() => unexclude(x)}>Remove</button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )) : !r ? <p>No report yet.</p> : rows.length === 0 ? <p>All checks OK on this report.</p> : (
             <table className="data-table">
               <thead><tr>
                 <th style={{ width: 28 }}>
@@ -254,18 +352,26 @@ function PcDetail({ id, assignees, departments, onClose, onChanged }) {
                   const t = openFor.get(checkKey(c));
                   const canPick = selectable.includes(c);
                   return (
-                    <tr key={checkKey(c)} style={picked.has(checkKey(c)) && canPick ? { background: '#eff6ff' } : undefined}>
+                    <tr key={checkKey(c)} style={picked.has(checkKey(c)) && canPick ? { background: '#eff6ff' } : c.excluded ? { opacity: 0.6 } : undefined}>
                       <td>{canPick && <input type="checkbox" checked={picked.has(checkKey(c))} onChange={() => toggle(checkKey(c))} />}</td>
                       <td><Badge status={c.status} /></td>
                       <td>{c.area}</td>
                       <td title={c.detail}>
-                        <div style={{ fontWeight: c.status === 'OK' ? 400 : 600 }}>{c.short || c.check}</div>
+                        <div style={{ fontWeight: c.status === 'OK' || c.excluded ? 400 : 600 }}>{c.short || c.check}</div>
                         {c.status !== 'OK' && <div style={{ fontSize: '0.82rem', color: '#6b7280' }}>{c.summary || c.detail}</div>}
+                        {c.excluded && <div style={{ fontSize: '0.8rem', color: '#6b7280' }}>Excluded by {c.excluded.by || 'admin'}: {c.excluded.reason}</div>}
+                        {c.exclusionLapsed && <div style={{ fontSize: '0.8rem', color: COLOR.WARN }}>
+                          Was excluded, but the finding has changed since. Was: {c.exclusionLapsed.detail}</div>}
                       </td>
                       <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
-                        {t ? <span style={{ fontSize: '0.85rem' }}>#{t.id} · {t.assignedTo?.name || 'unassigned'}</span>
-                          : c.reportOnly && c.status !== 'OK' ? <span style={{ fontSize: '0.8rem', color: '#6b7280' }}>Report only</span>
-                          : canPick && <button className="btn btn-ghost btn-sm" onClick={() => setRaise([c])}>Assign</button>}
+                        {c.excluded ? <span style={{ fontSize: '0.8rem', color: '#6b7280' }}>Excluded</span> : <>
+                          {t ? <span style={{ fontSize: '0.85rem' }}>#{t.id} · {t.assignedTo?.name || 'unassigned'}</span>
+                            : c.reportOnly && c.status !== 'OK' ? <span style={{ fontSize: '0.8rem', color: '#6b7280' }}>Report only</span>
+                            : canPick && <button className="btn btn-ghost btn-sm" onClick={() => setRaise([c])}>Assign</button>}
+                          {report === 0 && c.status !== 'OK' && (
+                            <button className="btn btn-ghost btn-sm" title="Accept this on this PC" onClick={() => setExclude(c)}>Exclude</button>
+                          )}
+                        </>}
                       </td>
                     </tr>
                   );
@@ -300,6 +406,7 @@ function PcDetail({ id, assignees, departments, onClose, onChanged }) {
       </div>
       {raise && <TicketDialog pc={pc} checks={raise} assignees={assignees} onClose={() => setRaise(null)} onDone={refresh} />}
       {gap && <GapDialog ticket={gap} onClose={() => setGap(null)} onDone={refresh} />}
+      {exclude && <ExcludeDialog pc={pc} check={exclude} onClose={() => setExclude(null)} onDone={refresh} />}
     </div>
   );
 }
@@ -327,6 +434,13 @@ export default function PcHealth() {
     .sort((a, b) => (b.gaps - a.gaps) || (Number(b.silent) - Number(a.silent)) || (b.lastFails - a.lastFails) || (b.lastWarns - a.lastWarns));
   const count = s => active.filter(p => status(p) === s).length;
   const gaps = active.reduce((n, p) => n + p.gaps, 0);
+  // Every exclusion on every PC, with what the PC reports for that check today.
+  const exRows = pcs.flatMap(p => (p.exclusions || []).map(x => ({ pc: p, x, c: p.checks.find(c => checkKey(c) === x.checkKey) })))
+    .sort((a, b) => a.pc.name.localeCompare(b.pc.name) || a.x.checkKey.localeCompare(b.x.checkKey));
+  async function unexclude(pc, x) {
+    if (!window.confirm(`Remove the exclusion on "${x.checkKey}" for ${pc.name}? It counts again from now on.`)) return;
+    try { await api.removePcExclusion(pc.id, x.id); load(); } catch (err) { window.alert(err.message); }
+  }
 
   return (
     <div className="page">
@@ -346,12 +460,44 @@ export default function PcHealth() {
         <span style={{ color: COLOR.FAIL, fontWeight: gaps ? 700 : 400 }}>{gaps} gaps</span>
       </div>
       <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
-        {[['attention', 'Needs attention'], ['all', 'All PCs'], ['retired', 'Retired']].map(([k, label]) => (
+        {[['attention', 'Needs attention'], ['all', 'All PCs'], ['retired', 'Retired'], ['excluded', `Exclusions (${exRows.length})`]].map(([k, label]) => (
           <button key={k} className={`btn btn-sm ${filter === k ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setFilter(k)}>{label}</button>
         ))}
       </div>
 
-      {loading ? <div className="loading">Loading...</div> : shown.length === 0 ? (
+      {loading ? <div className="loading">Loading...</div> : filter === 'excluded' ? (exRows.length === 0 ? (
+        <p>Nothing is excluded on any PC. Open a PC and use Exclude on a flagged check.</p>
+      ) : (
+        <table className="data-table">
+          <thead>
+            <tr><th>PC</th><th>Excluded check</th><th>Kept</th><th>Reason</th><th>By</th><th>Now</th><th></th></tr>
+          </thead>
+          <tbody>
+            {exRows.map(({ pc, x, c }) => {
+              const now = !c ? 'Not in latest report' : c.status === 'OK' ? 'OK now'
+                : c.excluded ? `Excluded (${c.status})` : 'Finding changed: counting again';
+              return (
+                <tr key={x.id} style={{ opacity: pc.active ? 1 : 0.5 }}>
+                  <td style={{ cursor: 'pointer' }} onClick={() => setOpen(pc.id)}>
+                    <strong>{pc.name}</strong><br /><span style={{ fontSize: '0.8rem', color: '#6b7280' }}>{pc.active ? pc.serial : 'Retired'}</span>
+                  </td>
+                  <td>
+                    <div style={{ fontWeight: 600 }}>{c?.short || x.checkKey}</div>
+                    <div style={{ fontSize: '0.82rem', color: '#6b7280' }}>{x.detail}</div>
+                  </td>
+                  <td style={{ fontSize: '0.85rem' }}>{x.mode === 'ALWAYS' ? 'Always' : 'Until it changes'}</td>
+                  <td style={{ fontSize: '0.85rem' }}>{x.reason}</td>
+                  <td style={{ fontSize: '0.85rem', whiteSpace: 'nowrap' }}>{x.by || '?'}<br />{when(x.at)}</td>
+                  <td style={{ fontSize: '0.85rem', color: c && !c.excluded && c.status !== 'OK' ? COLOR.FAIL : undefined }}>{now}</td>
+                  <td style={{ textAlign: 'right' }}>
+                    <button className="btn btn-ghost btn-sm" onClick={() => unexclude(pc, x)}>Remove</button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )) : shown.length === 0 ? (
         <p>{filter === 'attention' ? 'Nothing needs attention.' : 'No PCs here yet.'}</p>
       ) : (
         <table className="data-table">
@@ -360,13 +506,14 @@ export default function PcHealth() {
           </thead>
           <tbody>
             {shown.map(p => {
-              const flagged = p.checks.filter(c => c.status !== 'OK');
+              const flagged = p.checks.filter(c => c.status !== 'OK' && !c.excluded);
               return (
                 <tr key={p.id} style={{ cursor: 'pointer', opacity: p.active ? 1 : 0.5 }} onClick={() => setOpen(p.id)}>
                   <td><strong>{p.name}</strong><br /><span style={{ fontSize: '0.8rem', color: '#6b7280' }}>{p.serial}</span></td>
                   <td>{p.department?.name || '-'}</td>
                   <td><Badge status={status(p)} /></td>
-                  <td style={{ fontSize: '0.85rem' }}>{flagged.slice(0, 3).map(c => c.short || c.check).join(', ')}{flagged.length > 3 ? ` +${flagged.length - 3}` : ''}</td>
+                  <td style={{ fontSize: '0.85rem' }}>{flagged.slice(0, 3).map(c => c.short || c.check).join(', ')}{flagged.length > 3 ? ` +${flagged.length - 3}` : ''}
+                    {p.exclusions?.length > 0 && <span style={{ color: '#6b7280' }}>{flagged.length ? ' · ' : ''}{p.exclusions.length} excluded</span>}</td>
                   <td>{when(p.lastReportAt)}</td>
                   <td style={{ fontSize: '0.85rem' }}>{p.signedIn || '-'}</td>
                   <td>

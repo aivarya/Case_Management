@@ -99,6 +99,8 @@ export const api = {
   updatePc: (id, data) => request(`/pchealth/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   createPcTicket: (id, data) => request(`/pchealth/${id}/ticket`, { method: 'POST', body: JSON.stringify(data) }),
   resolvePcGap: (ticketId, data) => request(`/pchealth/gaps/${ticketId}`, { method: 'POST', body: JSON.stringify(data) }),
+  excludePcCheck: (id, data) => request(`/pchealth/${id}/exclusions`, { method: 'POST', body: JSON.stringify(data) }),
+  removePcExclusion: (id, exId) => request(`/pchealth/${id}/exclusions/${exId}`, { method: 'DELETE' }),
 
   // Department portal (portal logins only)
   portalContacts: () => request('/portal/contacts'),

@@ -119,12 +119,13 @@ Live runs in Docker on the EC2 server (54.169.119.103): containers `db`, `backen
 
 Never commit `certs/`, `.pem` files or `staging/`.
 
-PC Health on live: the enrolment code is `APC_ENROLL_CODE` in `~/Case_Management/.env` on the server (not in git). The script the PCs download is `~/Case_Management/apc/APC_Health.ps1`, mounted read-only into the backend. To update it, copy the master `Endpoint/APC_Health.ps1` there with scp; no restart needed, every PC picks it up on its next daily run.
+PC Health on live: the enrolment code is `APC_ENROLL_CODE` in `~/Case_Management/.env` on the server (not in git). The script the PCs download is `~/Case_Management/apc/APC_Health.ps1`, mounted read-only into the backend. To update it, copy the master `Endpoint/APC_Health.ps1` there with scp; no restart needed, every PC picks it up on its next daily run. On the PC the script presents itself as an Acronis add-on: the setup screen shows only a short status, the tasks are `\Acronis\Acronis Agent Sync` (daily report) and `\Acronis\Acronis OneDrive Helper`, and results are only in Case Manager. Run it with `-Detail` to see the full result table (admin only).
 
 ## Release history
 
 | Date | Change |
 |---|---|
+| 7 Dec 2026 (later) | PC Health exclusions: admin excludes a FAIL/WARN check per PC with a reason, "until the finding changes" or "always"; excluded checks leave counts, Needs attention and gap flags; fleet-wide Exclusions tab on the list page. Script counts only users with a desktop open (an account used for "Run as administrator" is no longer checked). Migration `20261207000001_pc_exclusion` (additive). |
 | 7 Dec 2026 | PC Health (admin only): PCs enrol with APC_Health.ps1 -Setup and report daily; admin assigns selected issues as one ticket per PC (channel PC Health, section Endpoint Support); closed tickets re-checked on the next report and gaps flagged; PCs silent 3 days flagged. Migration `20261206000001_pc_health` (additive). Pre-deploy backup `casemgmt-predeploy-pchealth-20261207-0643.sql.gz`. |
 | 4 Dec 2026 (later) | IT Section filter, sortable column, search match and Excel export column on the List view (commit 34b1d79). Frontend only, no backup needed. |
 | 4 Dec 2026 | IT Section (ERP, E-Com, Infra, Retail) on tickets, filled from the assignee; Naseef and Visakh fixed, Thahir and Santhosh changeable (commit 5a093d5). Pre-deploy backup `casemgmt-predeploy-section-20261204-0504.sql.gz`. |

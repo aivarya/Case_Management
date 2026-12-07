@@ -52,6 +52,7 @@ model User {
   activityLogs    ActivityLog[]
   timeEntries     TimeEntry[]
   checksOwned     RecurringCheck[]
+  pcExclusions    PcExclusion[]
 }
 
 model Ticket {
@@ -129,6 +130,27 @@ model Pc {
 
   reports      PcReport[]
   tickets      Ticket[]
+  exclusions   PcExclusion[]
+}
+
+// Admin marks a flagged check on one PC as accepted (for example an IT admin who is a local admin).
+// An excluded check is left out of the counts, Needs attention and gap flags.
+// mode CHANGE: only while the PC reports the same detail; a new finding brings it back.
+// mode ALWAYS: whatever the detail says.
+model PcExclusion {
+  id          Int      @id @default(autoincrement())
+  pcId        Int
+  pc          Pc       @relation(fields: [pcId], references: [id], onDelete: Cascade)
+  checkKey    String   // "Area / Check"
+  mode        String   @default("CHANGE")
+  detail      String?  // the finding detail when excluded
+  status      String?  // the check status when excluded
+  reason      String
+  createdById Int
+  createdBy   User     @relation(fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+
+  @@unique([pcId, checkKey])
 }
 
 model PcReport {

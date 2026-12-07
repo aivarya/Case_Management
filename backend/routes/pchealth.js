@@ -11,6 +11,8 @@
 //   PATCH /api/pchealth/:id                { departmentId, active }
 //   POST /api/pchealth/:id/ticket          { checks: ['Area / Check', ...], assignedToId, comment }  one ticket for all
 //   POST /api/pchealth/gaps/:ticketId      { action: 'reopen' | 'dismiss', comment }
+//   POST /api/pchealth/:id/exclusions      { check: 'Area / Check', mode: 'CHANGE' | 'ALWAYS', reason }
+//   DELETE /api/pchealth/:id/exclusions/:exId
 //
 // Ticket life: admin raises it from a flagged check, the agent fixes and closes it as normal
 // (pcVerify = PENDING). The PC's next report verifies: check OK -> pcVerify OK; still not OK
@@ -44,6 +46,39 @@ const label = c => ({
   reportOnly: REPORT_ONLY.has(checkKey(c)),
 });
 const labelAll = list => (Array.isArray(list) ? list.map(label) : []);
+
+// Exclusions: the admin accepts a flagged check on one PC. CHANGE holds only while the PC
+// reports the same detail (a new remote tool or a new local admin brings it back); ALWAYS
+// holds whatever the detail says.
+const EX_MODES = ['CHANGE', 'ALWAYS'];
+const EX_FIELDS = { id: true, checkKey: true, mode: true, detail: true, status: true, reason: true, createdAt: true, createdBy: { select: { name: true } } };
+const covers = (x, c) => !!x && c.status !== 'OK' && (x.mode === 'ALWAYS' || (x.detail || '') === (c.detail || ''));
+const exInfo = x => ({ id: x.id, mode: x.mode, reason: x.reason, detail: x.detail, by: x.createdBy?.name || null, at: x.createdAt });
+// Labels the checks and marks the excluded ones. exclusionLapsed: excluded once, but the finding changed.
+function withExclusions(checks, exclusions = []) {
+  const byKey = new Map(exclusions.map(x => [x.checkKey, x]));
+  return labelAll(checks).map(c => {
+    const x = byKey.get(checkKey(c));
+    if (!x || c.status === 'OK') return c;
+    return covers(x, c) ? { ...c, excluded: exInfo(x) } : { ...c, exclusionLapsed: exInfo(x) };
+  });
+}
+function tally(checks) {
+  const live = checks.filter(c => !c.excluded);
+  const fails = live.filter(c => c.status === 'FAIL').length;
+  const warns = live.filter(c => c.status === 'WARN').length;
+  return { fails, warns, result: fails ? 'FAIL' : warns ? 'WARN' : 'OK' };
+}
+// Pc.lastResult/lastFails/lastWarns leave out excluded checks; rerun after an exclusion changes.
+async function refreshTotals(prisma, pcId) {
+  const [latest, exclusions] = await Promise.all([
+    prisma.pcReport.findFirst({ where: { pcId }, orderBy: { receivedAt: 'desc' }, select: { checks: true } }),
+    prisma.pcExclusion.findMany({ where: { pcId } }),
+  ]);
+  if (!latest) return;
+  const t = tally(withExclusions(latest.checks, exclusions));
+  await prisma.pc.update({ where: { id: pcId }, data: { lastResult: t.result, lastFails: t.fails, lastWarns: t.warns } });
+}
 
 function sameSecret(a, b) {
   const x = Buffer.from(sha(a || '')), y = Buffer.from(sha(b || ''));
@@ -114,9 +149,13 @@ router.post('/report', async (req, res) => {
       status: STATUSES.includes(c.status) ? c.status : 'WARN', detail: clip(c.detail, 400) || '',
     }));
     if (!checks.length) return res.status(400).json({ error: 'No checks in report' });
+    // The report row keeps what the PC said; the PC totals leave out the admin's exclusions.
     const fails = checks.filter(c => c.status === 'FAIL').length;
     const warns = checks.filter(c => c.status === 'WARN').length;
     const result = fails ? 'FAIL' : warns ? 'WARN' : 'OK';
+    const exclusions = await prisma.pcExclusion.findMany({ where: { pcId: pc.id } });
+    const exByKey = new Map(exclusions.map(x => [x.checkKey, x]));
+    const eff = tally(withExclusions(checks, exclusions));
     const now = new Date();
 
     await prisma.pcReport.create({
@@ -125,7 +164,7 @@ router.post('/report', async (req, res) => {
     await prisma.pc.update({
       where: { id: pc.id },
       data: {
-        lastReportAt: now, lastResult: result, lastFails: fails, lastWarns: warns,
+        lastReportAt: now, lastResult: eff.result, lastFails: eff.fails, lastWarns: eff.warns,
         ...(b.name && { name: clip(b.name, 64) }), ...(b.ip && { ip: clip(b.ip, 120) }),
         ...(b.windows && { windows: clip(b.windows, 120) }), signedIn: clip(b.signedIn, 200),
       },
@@ -139,10 +178,11 @@ router.post('/report', async (req, res) => {
     let verified = 0, gaps = 0;
     for (const t of pending) {
       const found = ticketChecks(t).map(k => byKey.get(k));
-      const bad = found.filter(c => c && c.status !== 'OK');
+      // A check the admin has excluded since is not a gap.
+      const bad = found.filter(c => c && c.status !== 'OK' && !covers(exByKey.get(checkKey(c)), c));
       if (!bad.length && found.some(c => !c)) continue;
       const ok = !bad.length;
-      const list = (ok ? found : bad).map(c => `${c.check}: ${c.status}${c.detail && !ok ? `, ${c.detail}` : ''}`).join('; ');
+      const list = (ok ? found : bad).map(c => `${c.check}: ${c.status === 'OK' ? 'OK' : ok ? 'excluded by admin' : c.status}${c.detail && !ok ? `, ${c.detail}` : ''}`).join('; ');
       const note = `${pc.name} report on ${stamp(now)}: ${list}`;
       await prisma.ticket.update({
         where: { id: t.id },
@@ -172,14 +212,17 @@ router.get('/', requireAdmin, async (req, res) => {
           where: { OR: [{ status: { not: 'DONE' } }, { pcVerify: { in: ['PENDING', 'GAP'] } }] },
           select: TICKET_FIELDS,
         },
+        exclusions: { select: EX_FIELDS },
       },
       orderBy: { name: 'asc' },
     });
     const now = Date.now();
-    res.json(pcs.map(({ keyHash, reports, ...pc }) => ({
+    res.json(pcs.map(({ keyHash, reports, exclusions, ...pc }) => ({
       ...pc,
       silent: isSilent(pc, now),
-      checks: labelAll(reports[0]?.checks),
+      checks: withExclusions(reports[0]?.checks, exclusions),
+      // Full list, so the page can show every exclusion across the fleet in one place.
+      exclusions: exclusions.map(x => ({ ...exInfo(x), checkKey: x.checkKey, status: x.status })),
       proof: reports[0]?.proof || null,
       gaps: pc.tickets.filter(t => t.pcVerify === 'GAP').length,
     })));
@@ -205,11 +248,18 @@ router.get('/:id', requireAdmin, async (req, res) => {
         department: { select: { id: true, name: true } },
         reports: { orderBy: { receivedAt: 'desc' }, take: 30 },
         tickets: { orderBy: { createdAt: 'desc' }, take: 50, select: TICKET_FIELDS },
+        exclusions: { select: EX_FIELDS, orderBy: { createdAt: 'desc' } },
       },
     });
     if (!pc) return res.status(404).json({ error: 'PC not found' });
     const { keyHash, ...rest } = pc;
-    res.json({ ...rest, reports: rest.reports.map(r => ({ ...r, checks: labelAll(r.checks) })), silent: isSilent(pc) });
+    // Each report is shown with today's exclusions; rawResult is what the PC itself said.
+    const reports = rest.reports.map(r => {
+      const checks = withExclusions(r.checks, pc.exclusions);
+      const t = tally(checks);
+      return { ...r, checks, rawResult: r.result, result: t.result, fails: t.fails, warns: t.warns };
+    });
+    res.json({ ...rest, reports, exclusions: pc.exclusions.map(x => ({ ...exInfo(x), checkKey: x.checkKey, status: x.status })), silent: isSilent(pc) });
   } catch (err) { console.error(err); res.status(500).json({ error: 'Server error' }); }
 });
 
@@ -237,15 +287,17 @@ router.post('/:id/ticket', requireAdmin, async (req, res) => {
     if (!wanted.length) return res.status(400).json({ error: 'Select at least one issue' });
     const pc = await prisma.pc.findUnique({
       where: { id: Number(req.params.id) },
-      include: { reports: { orderBy: { receivedAt: 'desc' }, take: 1 } },
+      include: { reports: { orderBy: { receivedAt: 'desc' }, take: 1 }, exclusions: true },
     });
     if (!pc) return res.status(404).json({ error: 'PC not found' });
     const latest = pc.reports[0]?.checks || [];
+    const exByKey = new Map(pc.exclusions.map(x => [x.checkKey, x]));
     const picked = [];
     for (const k of wanted) {
       const c = latest.find(x => checkKey(x) === k);
       if (!c) return res.status(400).json({ error: `${k} is not in the latest report` });
       if (c.status === 'OK') return res.status(400).json({ error: `${k} is already OK` });
+      if (covers(exByKey.get(k), c)) return res.status(400).json({ error: `${k} is excluded on this PC. Remove the exclusion first.` });
       picked.push(c);
     }
     const open = await prisma.ticket.findMany({ where: { pcId: pc.id, status: { not: 'DONE' } }, select: { id: true, pcCheck: true } });
@@ -301,6 +353,42 @@ router.post('/:id/ticket', requireAdmin, async (req, res) => {
     });
     if (comment) await prisma.comment.create({ data: { ticketId: ticket.id, authorId: me, body: comment.slice(0, 4000) } });
     res.json(ticket);
+  } catch (err) { console.error(err); res.status(500).json({ error: 'Server error' }); }
+});
+
+router.post('/:id/exclusions', requireAdmin, async (req, res) => {
+  const prisma = req.prisma, me = req.session.userId;
+  const key = String(req.body?.check || '');
+  const mode = EX_MODES.includes(req.body?.mode) ? req.body.mode : 'CHANGE';
+  const reason = (req.body?.reason || '').trim();
+  try {
+    if (!reason) return res.status(400).json({ error: 'Say why this is excluded' });
+    const pc = await prisma.pc.findUnique({
+      where: { id: Number(req.params.id) },
+      include: { reports: { orderBy: { receivedAt: 'desc' }, take: 1, select: { checks: true } } },
+    });
+    if (!pc) return res.status(404).json({ error: 'PC not found' });
+    const c = (pc.reports[0]?.checks || []).find(x => checkKey(x) === key);
+    if (!c) return res.status(400).json({ error: `${key} is not in the latest report` });
+    if (c.status === 'OK') return res.status(400).json({ error: `${key} is OK, nothing to exclude` });
+    const data = { mode, detail: c.detail || '', status: c.status, reason: reason.slice(0, 500), createdById: me, createdAt: new Date() };
+    const x = await prisma.pcExclusion.upsert({
+      where: { pcId_checkKey: { pcId: pc.id, checkKey: key } },
+      create: { pcId: pc.id, checkKey: key, ...data },
+      update: data,
+    });
+    await refreshTotals(prisma, pc.id);
+    res.json(x);
+  } catch (err) { console.error(err); res.status(500).json({ error: 'Server error' }); }
+});
+
+router.delete('/:id/exclusions/:exId', requireAdmin, async (req, res) => {
+  try {
+    const pcId = Number(req.params.id);
+    const { count } = await req.prisma.pcExclusion.deleteMany({ where: { id: Number(req.params.exId), pcId } });
+    if (!count) return res.status(404).json({ error: 'Exclusion not found' });
+    await refreshTotals(req.prisma, pcId);
+    res.json({ ok: true });
   } catch (err) { console.error(err); res.status(500).json({ error: 'Server error' }); }
 });
 
