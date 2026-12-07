@@ -17,6 +17,7 @@ const checkRoutes = require('./routes/checks');
 const reportRoutes = require('./routes/reports');
 const departmentRoutes = require('./routes/departments');
 const portalRoutes = require('./routes/portal');
+const pcHealthRoutes = require('./routes/pchealth');
 const { startCompassSchedule } = require('./lib/compass');
 const { startCheckSchedule } = require('./lib/checks');
 
@@ -63,6 +64,7 @@ app.use('/api/checks', checkRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/departments', departmentRoutes);
 app.use('/api/portal', portalRoutes);
+app.use('/api/pchealth', pcHealthRoutes);
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 

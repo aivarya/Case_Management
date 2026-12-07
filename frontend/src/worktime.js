@@ -7,7 +7,7 @@ export const CHANNELS = [
   { value: 'SELF', label: 'Self' },
 ];
 export const channelLabel = v =>
-  v === 'SCHEDULED' ? 'Scheduled' : v === 'PORTAL' ? 'Portal' : (CHANNELS.find(c => c.value === v)?.label || '');
+  v === 'SCHEDULED' ? 'Scheduled' : v === 'PORTAL' ? 'Portal' : v === 'PC_HEALTH' ? 'PC Health' : (CHANNELS.find(c => c.value === v)?.label || '');
 
 export const WAIT_REASONS = ['Waiting on user', 'Waiting on vendor', 'Waiting on parts', 'Waiting on approval'];
 export const PAUSE_REASONS = [...WAIT_REASONS, 'Interrupted', 'Break'];

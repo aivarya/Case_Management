@@ -31,3 +31,8 @@ Thumbs.db
 .vscode/
 .idea/
 staging/
+certs/
+nginx.conf.back
+*.msg
+# PC Health script: copied to the server by hand, master copy in ../Endpoint
+apc/

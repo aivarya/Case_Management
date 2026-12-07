@@ -101,6 +101,9 @@ export default function Navbar() {
             <NavLink to="/checks" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Recurring checks</NavLink>
           )}
           {user?.role === 'ADMIN' && (
+            <NavLink to="/pchealth" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>PC Health</NavLink>
+          )}
+          {user?.role === 'ADMIN' && (
             <NavLink to="/admin"className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Admin</NavLink>
           )}
         </div>

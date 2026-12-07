@@ -102,7 +102,6 @@ router.post('/:id/finish', requireAuth, async (req, res) => {
     const ticket = await loadTicket(req, res);
     if (!ticket) return;
     if (ticket.status === 'DONE') return res.status(400).json({ error: 'This ticket is already done' });
-
     let followUp = null;
     if (ticket.check && ticket.check.kind === 'SCALES') {
       const r = checkResult || {};
@@ -135,6 +134,7 @@ router.post('/:id/finish', requireAuth, async (req, res) => {
       data: {
         status: 'DONE', resolution: resolution.trim(),
         ...(checkResult !== undefined && { checkResult }),
+        ...(ticket.pcId && ticket.pcCheck && { pcVerify: 'PENDING', pcVerifyAt: null, pcVerifyNote: null }),
         ...(!ticket.assignedToId && { assignedToId: me }),
         ...(!ticket.assignedToId && { section: (await resolveSection(prisma, { assignedToId: me }, ticket)) ?? ticket.section }),
       },

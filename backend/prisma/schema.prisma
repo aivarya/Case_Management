@@ -90,7 +90,60 @@ model Ticket {
   checkDate    String?   // Dubai calendar date the check ran for, YYYY-MM-DD
   checkResult  Json?
 
+  // PC Health tickets only: the PC and the failing check ("Area / Check"). Agents close them
+  // as normal; the PC's next report after the close verifies the fix.
+  // pcVerify: PENDING (closed, waiting for the next report), OK (report confirms the fix),
+  // GAP (report still shows the problem: flagged to admin), DISMISSED (admin accepted the gap).
+  pcId         Int?
+  pc           Pc?     @relation(fields: [pcId], references: [id], onDelete: SetNull)
+  pcCheck      String?
+  pcVerify     String?
+  pcVerifyAt   DateTime?
+  pcVerifyNote String?
+
   @@unique([checkId, checkDate])
+  @@index([pcId])
+}
+
+// An end-user PC enrolled by APC_Health.ps1 -Setup. It reports itself daily as SYSTEM.
+model Pc {
+  id           Int       @id @default(autoincrement())
+  machineGuid  String    @unique
+  name         String
+  serial       String?
+  model        String?
+  windows      String?
+  ip           String?
+  signedIn     String?
+  keyHash      String    // sha256 of the PC's own report key; the key itself is only on the PC
+  enrolledAt   DateTime  @default(now())
+  enrolledBy   String?
+  lastReportAt DateTime?
+  lastResult   String?   // OK, WARN, FAIL
+  lastFails    Int       @default(0)
+  lastWarns    Int       @default(0)
+  active       Boolean   @default(true)
+
+  departmentId Int?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  reports      PcReport[]
+  tickets      Ticket[]
+}
+
+model PcReport {
+  id         Int      @id @default(autoincrement())
+  pcId       Int
+  pc         Pc       @relation(fields: [pcId], references: [id], onDelete: Cascade)
+  receivedAt DateTime @default(now())
+  result     String
+  fails      Int
+  warns      Int
+  proof      String?
+  version    String?
+  checks     Json     // [{ area, check, status, detail }]
+
+  @@index([pcId, receivedAt])
 }
 
 // A shop, outlet or back-office team. Replaces the free-text Requestor field.
@@ -103,6 +156,7 @@ model Department {
   logins    User[]
   contacts  Contact[]
   tickets   Ticket[]
+  pcs       Pc[]
 }
 
 // A person in a department the IT team can reach (Point of Contact). Managed by the

@@ -15,6 +15,7 @@ import TimeReport from './pages/TimeReport';
 import ChecksSchedule from './pages/ChecksSchedule';
 import EndUsers from './pages/EndUsers';
 import PortalPage from './pages/PortalPage';
+import PcHealth from './pages/PcHealth';
 
 export const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
@@ -112,6 +113,11 @@ export default function App() {
           <Route path="/checks" element={
             <ProtectedRoute adminOnly>
               <Layout><ChecksSchedule /></Layout>
+            </ProtectedRoute>
+          } />
+          <Route path="/pchealth" element={
+            <ProtectedRoute adminOnly>
+              <Layout><PcHealth /></Layout>
             </ProtectedRoute>
           } />
           <Route path="/endusers" element={

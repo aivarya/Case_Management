@@ -38,6 +38,39 @@ function sessions(ticket) {
   return out.sort((a, b) => new Date(b.at) - new Date(a.at));
 }
 
+// PC Health tickets carry a structured description (see backend/routes/pchealth.js).
+// Shown as a card: PC header, report line, numbered issues with their action, closing step.
+function PcDescription({ text }) {
+  const lines = text.split('\n');
+  const close = lines.findIndex(l => l.startsWith('Before closing'));
+  const body = close >= 0 ? lines.slice(0, close) : lines;
+  const tail = close >= 0 ? lines.slice(close) : [];
+  return (
+    <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: '0.9rem 1rem', background: '#fafafa', fontSize: '0.9rem', lineHeight: 1.5 }}>
+      {body.map((l, i) => {
+        if (!l.trim()) return <div key={i} style={{ height: '0.5rem' }} />;
+        if (i === 0) return <div key={i} style={{ fontWeight: 700 }}>{l}</div>;
+        if (i === 1) return <div key={i} style={{ color: '#6b7280', fontSize: '0.85rem' }}>{l}</div>;
+        if (/^\d+\.\s/.test(l)) return <div key={i} style={{ fontWeight: 600, marginTop: '0.35rem' }}>{l}</div>;
+        const m = l.trim().match(/^(PC reported|To do):\s*(.*)$/);
+        if (m) return (
+          <div key={i} style={{ paddingLeft: '1.25rem', color: m[1] === 'To do' ? '#111827' : '#4b5563' }}>
+            <span style={{ color: '#6b7280' }}>{m[1]}:</span> {m[2]}
+          </div>
+        );
+        return <div key={i} style={{ paddingLeft: l.startsWith(' ') ? '1.25rem' : 0 }}>{l.trim()}</div>;
+      })}
+      {tail.length > 0 && (
+        <div style={{ marginTop: '0.75rem', padding: '0.6rem 0.75rem', borderRadius: 6, background: '#ecfdf5', color: '#065f46' }}>
+          {tail.map((l, i) => l.trim().startsWith('Start-ScheduledTask')
+            ? <code key={i} style={{ display: 'block', margin: '0.25rem 0', fontSize: '0.8rem' }}>{l.trim()}</code>
+            : <div key={i} style={i === 0 ? { fontWeight: 600 } : undefined}>{l.trim()}</div>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function TicketModal({ ticketId, onClose, onUpdated }) {
   const [ticket, setTicket] = useState(null);
   const [users, setUsers] = useState([]);
@@ -55,6 +88,7 @@ export default function TicketModal({ ticketId, onClose, onUpdated }) {
   const [loadedAt, setLoadedAt] = useState(Date.now());
   const [now, setNow] = useState(Date.now());
   const [handTo, setHandTo] = useState('');
+  const [editDesc, setEditDesc] = useState(false);
   const { user: me } = useAuth();
 
   useEffect(() => {
@@ -316,12 +350,12 @@ export default function TicketModal({ ticketId, onClose, onUpdated }) {
                 </select>
               </label>
               <label className="tk-field">Assigned to
-                <select className="select" value={form.assignedToId || ''} onChange={e => setForm(f => withAssignee(f, e.target.value, users))}>
+                <select className="select" value={form.assignedToId || ''} onChange={e => setForm(f => withAssignee(f, e.target.value, users, !!ticket.pcId))}>
                   <option value="">Unassigned</option>
                   {users.filter(u => !u.disabled).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
                 </select>
               </label>
-              <SectionField form={form} setForm={setForm} users={users} />
+              <SectionField form={form} setForm={setForm} users={users} free={!!ticket.pcId} />
               <label className="tk-field">Due date
                 <input type="date" className="input" value={form.dueDate || ''} onChange={e => setForm(f => ({ ...f, dueDate: e.target.value }))} />
               </label>
@@ -356,10 +390,25 @@ export default function TicketModal({ ticketId, onClose, onUpdated }) {
               </label>
             )}
 
-            <div className="tk-field tk-wide">Description
-              <SmartTextarea rows={3} value={form.description || ''} onChange={val => setForm(f => ({ ...f, description: val }))}
-                placeholder="Add a description..." />
-            </div>
+            {ticket.pcId && !editDesc ? (
+              <div className="tk-field tk-wide">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                  <span>Description</span>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditDesc(true)}>Edit text</button>
+                  {me?.role === 'ADMIN' && (
+                    <a href={`/pchealth?pc=${ticket.pcId}`} target="_blank" rel="noreferrer" style={{ marginLeft: 'auto', fontSize: '0.85rem' }}>
+                      View PC Health report ↗
+                    </a>
+                  )}
+                </div>
+                <PcDescription text={form.description || ''} />
+              </div>
+            ) : (
+              <div className="tk-field tk-wide">Description
+                <SmartTextarea rows={ticket.pcId ? 12 : 3} value={form.description || ''} onChange={val => setForm(f => ({ ...f, description: val }))}
+                  placeholder="Add a description..." />
+              </div>
+            )}
 
             {isScales && !done ? (
               <div className="tk-scale">

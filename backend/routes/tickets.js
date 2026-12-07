@@ -3,7 +3,7 @@ const { requireAuth, requireAdmin } = require('../middleware/auth');
 const { resolutionProblem, timerState } = require('../lib/worktime');
 const { resolveSection, SECTION_LABEL } = require('../lib/sections');
 
-const CHANNELS = ['CALL', 'WALK_IN', 'WHATSAPP', 'EMAIL', 'SELF', 'SCHEDULED', 'PORTAL'];
+const CHANNELS = ['CALL', 'WALK_IN', 'WHATSAPP', 'EMAIL', 'SELF', 'SCHEDULED', 'PORTAL', 'PC_HEALTH'];
 const channelOf = c => (CHANNELS.includes(c) ? c : null);
 const router = express.Router();
 
@@ -143,6 +143,14 @@ router.patch('/:id', requireAuth, async (req, res) => {
     if (!existing) return res.status(404).json({ error: 'Ticket not found' });
 
     // Closing needs a real resolution (cause and fix), same rule as the Finish button.
+    // PC Health ticket: closing waits for the PC's next report to verify; reopening clears that.
+    let pcVerify = {};
+    if (existing.pcId && existing.pcCheck && status && status !== existing.status) {
+      pcVerify = status === 'DONE'
+        ? { pcVerify: 'PENDING', pcVerifyAt: null, pcVerifyNote: null }
+        : existing.status === 'DONE' ? { pcVerify: null, pcVerifyAt: null, pcVerifyNote: null } : {};
+    }
+
     if (status === 'DONE' && existing.status !== 'DONE') {
       const problem = existing.checkId
         ? (resolution && resolution.trim() ? '' : 'Write what you checked and what you found')
@@ -168,6 +176,7 @@ router.patch('/:id', requireAuth, async (req, res) => {
         ...(resolution !== undefined && { resolution }),
         ...(dueDate !== undefined && { dueDate: dueDate ? new Date(dueDate) : null }),
         ...(assignedToId !== undefined && { assignedToId: assignedToId ? Number(assignedToId) : null }),
+        ...pcVerify,
       },
       include: PEOPLE,
     });

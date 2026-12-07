@@ -92,6 +92,14 @@ export const api = {
   createPortalLogin: (deptId, data) => request(`/departments/${deptId}/login`, { method: 'POST', body: JSON.stringify(data) }),
   updatePortalLogin: (userId, data) => request(`/departments/login/${userId}`, { method: 'PATCH', body: JSON.stringify(data) }),
 
+  // PC Health (admin only)
+  getPcs: () => request('/pchealth'),
+  getPc: (id) => request(`/pchealth/${id}`),
+  getPcAssignees: () => request('/pchealth/assignees'),
+  updatePc: (id, data) => request(`/pchealth/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  createPcTicket: (id, data) => request(`/pchealth/${id}/ticket`, { method: 'POST', body: JSON.stringify(data) }),
+  resolvePcGap: (ticketId, data) => request(`/pchealth/gaps/${ticketId}`, { method: 'POST', body: JSON.stringify(data) }),
+
   // Department portal (portal logins only)
   portalContacts: () => request('/portal/contacts'),
   portalAddContact: (data) => request('/portal/contacts', { method: 'POST', body: JSON.stringify(data) }),
