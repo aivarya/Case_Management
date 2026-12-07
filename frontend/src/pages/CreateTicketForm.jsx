@@ -9,7 +9,7 @@ const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
 
 export default function CreateTicketForm({ onClose, onCreated }) {
-  const [form, setForm] = useState({ title: '', description: '', departmentId: '', contactId: '', channel: '', reportedBy: '', priority: 'MEDIUM', dueDate: '', assignedToId: '', section: '' });
+  const [form, setForm] = useState({ title: '', description: '', departmentId: '', deptSectionId: '', contactId: '', channel: '', reportedBy: '', priority: 'MEDIUM', dueDate: '', assignedToId: '', section: '' });
   const [users, setUsers] = useState([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -28,6 +28,7 @@ export default function CreateTicketForm({ onClose, onCreated }) {
         ...form,
         channel: form.channel || null,
         departmentId: form.departmentId || null,
+        deptSectionId: form.deptSectionId || null,
         contactId: form.contactId || null,
         assignedToId: form.assignedToId || null,
         section: form.section || null,

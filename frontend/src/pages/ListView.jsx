@@ -5,6 +5,7 @@ import { useAuth } from '../App';
 import TicketModal from '../components/TicketModal';
 import CreateTicketForm from './CreateTicketForm';
 import { SECTIONS, sectionLabel } from '../components/SectionField';
+import { deptLabel } from '../dept';
 
 const PRIORITIES = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
 const PRIORITY_LABEL = { CRITICAL: 'Critical', HIGH: 'High', MEDIUM: 'Medium', LOW: 'Low' };
@@ -72,7 +73,7 @@ function loadCols() {
 /* ---------- export ---------- */
 const EXPORT_HEADERS = ['Ticket ID', 'Title', 'Department', 'IT Section', 'Reported By', 'Description', 'Priority', 'Status', 'Assigned To', 'Created By', 'Created', 'Due Date', 'Resolution'];
 const exportRows = (tickets) => tickets.map(t => [
-  t.id, t.title, t.department?.name || t.requestor || '', sectionLabel(t.section), t.reportedBy || '', t.description || '', PRIORITY_LABEL[t.priority] || t.priority,
+  t.id, t.title, deptLabel(t) || t.requestor || '', sectionLabel(t.section), t.reportedBy || '', t.description || '', PRIORITY_LABEL[t.priority] || t.priority,
   STATUS_LABEL[t.status] || t.status, t.assignedTo?.name || '', t.createdBy?.name || '',
   createdText(t.createdAt), t.dueDate ? dueText(t.dueDate) : '', t.resolution || '',
 ]);
@@ -137,7 +138,7 @@ function Popover({ button, className = '', align = 'right', children }) {
   );
 }
 
-const deptOf = (t) => t.department?.name || t.requestor || '';
+const deptOf = (t) => deptLabel(t) || t.requestor || '';
 const waiting = (t) => t.status !== 'DONE' && !t.assignedTo;
 
 export default function ListView() {

@@ -3,7 +3,8 @@ import { api } from '../api';
 
 // Department dropdown plus Reported By. When the department has contacts, Reported By is a
 // dropdown of them, with "Someone else" for a free-text name; otherwise it is plain text.
-// form needs departmentId, contactId and reportedBy.
+// Dept section is optional and lists only the sections of the chosen department.
+// form needs departmentId, deptSectionId, contactId and reportedBy.
 export default function DeptFields({ form, setForm, required = false }) {
   const [depts, setDepts] = useState([]);
   const [contacts, setContacts] = useState([]);
@@ -24,7 +25,14 @@ export default function DeptFields({ form, setForm, required = false }) {
   const current = depts.find(d => String(d.id) === String(form.departmentId));
   const choices = depts.filter(d => d.active || String(d.id) === String(form.departmentId));
 
-  const pickDept = id => setForm(f => ({ ...f, departmentId: id, contactId: '' }));
+  // Sections this department uses; a hidden one stays listed only if the ticket already has it.
+  const sections = (current?.sections || []).filter(s => s.active || String(s.id) === String(form.deptSectionId));
+
+  const pickDept = id => setForm(f => {
+    const d = depts.find(x => String(x.id) === String(id));
+    const keep = d?.sections?.some(s => String(s.id) === String(f.deptSectionId));
+    return { ...f, departmentId: id, contactId: '', deptSectionId: keep ? f.deptSectionId : '' };
+  });
   const pickContact = v => {
     if (v === '__other') { setTyping(true); setForm(f => ({ ...f, contactId: '' })); return; }
     setTyping(false);
@@ -38,6 +46,13 @@ export default function DeptFields({ form, setForm, required = false }) {
         <select className="select" value={form.departmentId || ''} onChange={e => pickDept(e.target.value)}>
           <option value="">{depts.length ? 'Choose a department' : 'Loading...'}</option>
           {choices.map(d => <option key={d.id} value={d.id}>{d.name}{d.active ? '' : ' (hidden)'}</option>)}
+        </select>
+      </label>
+      <label className="tk-field">Dept section
+        <select className="select" value={form.deptSectionId || ''} disabled={!sections.length}
+          onChange={e => setForm(f => ({ ...f, deptSectionId: e.target.value }))}>
+          <option value="">{!form.departmentId ? 'Choose a department first' : sections.length ? 'None' : 'No sections'}</option>
+          {sections.map(s => <option key={s.id} value={s.id}>{s.name}{s.active ? '' : ' (hidden)'}</option>)}
         </select>
       </label>
       <label className="tk-field">Reported By

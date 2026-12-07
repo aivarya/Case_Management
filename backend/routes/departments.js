@@ -12,17 +12,22 @@ const send = (res, err) => {
   res.status(500).json({ error: 'Server error' });
 };
 
-// GET /api/departments  (all departments, with their portal login and contact count)
+// GET /api/departments  (all departments, with their sections, portal login and contact count)
+// sections: the ones this department uses, in name order. Hidden sections are included with active false.
 router.get('/', requireAuth, async (req, res) => {
   try {
     const departments = await req.prisma.department.findMany({
       orderBy: { name: 'asc' },
       include: {
+        sections: { include: { section: { select: { id: true, name: true, active: true } } } },
         logins: { where: { role: 'PORTAL' }, select: { id: true, email: true, name: true, ownerMobile: true, disabled: true, createdAt: true } },
         _count: { select: { contacts: { where: { active: true } }, tickets: true } },
       },
     });
-    res.json(departments);
+    res.json(departments.map(d => ({
+      ...d,
+      sections: d.sections.map(x => x.section).sort((a, b) => a.name.localeCompare(b.name)),
+    })));
   } catch (err) { send(res, err); }
 });
 
@@ -32,6 +37,52 @@ router.post('/', requireAuth, async (req, res) => {
   if (!name) return res.status(400).json({ error: 'Department name is required' });
   try {
     res.status(201).json(await req.prisma.department.create({ data: { name } }));
+  } catch (err) { send(res, err); }
+});
+
+// ---- Section master ----
+
+// GET /api/departments/sections  (every section, with the departments that use it and its ticket count)
+router.get('/sections', requireAuth, async (req, res) => {
+  try {
+    const sections = await req.prisma.section.findMany({
+      orderBy: { name: 'asc' },
+      include: { departments: { select: { departmentId: true } }, _count: { select: { tickets: true } } },
+    });
+    res.json(sections.map(s => ({ ...s, departmentIds: s.departments.map(x => x.departmentId), departments: undefined })));
+  } catch (err) { send(res, err); }
+});
+
+// POST /api/departments/sections  { name }
+router.post('/sections', requireAuth, async (req, res) => {
+  const name = clean(req.body.name);
+  if (!name) return res.status(400).json({ error: 'Section name is required' });
+  try {
+    res.status(201).json(await req.prisma.section.create({ data: { name } }));
+  } catch (err) { send(res, err); }
+});
+
+// PATCH /api/departments/sections/:id  { name?, active?, departmentIds? }
+// departmentIds replaces the list of departments that use this section.
+router.patch('/sections/:id', requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  const data = {};
+  if (req.body.name !== undefined) {
+    data.name = clean(req.body.name);
+    if (!data.name) return res.status(400).json({ error: 'Section name is required' });
+  }
+  if (req.body.active !== undefined) data.active = !!req.body.active;
+  try {
+    const section = await req.prisma.$transaction(async tx => {
+      const s = await tx.section.update({ where: { id }, data });
+      if (Array.isArray(req.body.departmentIds)) {
+        const ids = [...new Set(req.body.departmentIds.map(Number).filter(Boolean))];
+        await tx.departmentSection.deleteMany({ where: { sectionId: id, departmentId: { notIn: ids } } });
+        await tx.departmentSection.createMany({ data: ids.map(departmentId => ({ departmentId, sectionId: id })), skipDuplicates: true });
+      }
+      return s;
+    });
+    res.json(section);
   } catch (err) { send(res, err); }
 });
 

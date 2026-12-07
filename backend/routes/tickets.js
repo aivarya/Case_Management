@@ -11,6 +11,7 @@ const PEOPLE = {
   createdBy: { select: { id: true, name: true, email: true, role: true } },
   assignedTo: { select: { id: true, name: true, email: true } },
   department: { select: { id: true, name: true } },
+  deptSection: { select: { id: true, name: true } },
   contact: { select: { id: true, name: true, role: true, mobile: true, email: true, active: true } },
 };
 
@@ -36,6 +37,20 @@ async function linkFields(prisma, body, existing = {}) {
     // Department changed without a new contact: drop a contact from the old department.
     const contact = await prisma.contact.findUnique({ where: { id: existing.contactId } });
     if (contact && contact.departmentId !== out.departmentId) out.contactId = null;
+  }
+
+  // Dept section must be one the department uses. A department change drops a section that no longer fits.
+  if (has('deptSectionId')) out.deptSectionId = body.deptSectionId ? Number(body.deptSectionId) : null;
+  const deptNow = 'departmentId' in out ? out.departmentId : existing.departmentId;
+  const secNow = 'deptSectionId' in out ? out.deptSectionId : existing.deptSectionId;
+  if (secNow && ('deptSectionId' in out || 'departmentId' in out)) {
+    const fits = deptNow && await prisma.departmentSection.findUnique({
+      where: { departmentId_sectionId: { departmentId: deptNow, sectionId: secNow } },
+    });
+    if (!fits) {
+      if (has('deptSectionId')) throw Object.assign(new Error('That section is not part of the department'), { status: 400 });
+      out.deptSectionId = null;
+    }
   }
   return out;
 }
@@ -161,6 +176,9 @@ router.patch('/:id', requireAuth, async (req, res) => {
 
     const links = await linkFields(req.prisma, req.body, existing);
     const section = await resolveSection(req.prisma, req.body, existing);
+    // A PC Health ticket with no due date gets one 24 hours after it is first assigned.
+    const autoDue = existing.channel === 'PC_HEALTH' && !existing.dueDate && !dueDate
+      && !existing.assignedToId && assignedToId ? new Date(Date.now() + 24 * 3600 * 1000) : null;
     const updated = await req.prisma.ticket.update({
       where: { id: ticketId },
       data: {
@@ -175,12 +193,19 @@ router.patch('/:id', requireAuth, async (req, res) => {
         ...(status !== undefined && { status }),
         ...(resolution !== undefined && { resolution }),
         ...(dueDate !== undefined && { dueDate: dueDate ? new Date(dueDate) : null }),
+        ...(autoDue && { dueDate: autoDue }),
         ...(assignedToId !== undefined && { assignedToId: assignedToId ? Number(assignedToId) : null }),
         ...pcVerify,
       },
       include: PEOPLE,
     });
 
+    if ((existing.deptSectionId || null) !== (updated.deptSectionId || null)) {
+      const old = existing.deptSectionId ? await req.prisma.section.findUnique({ where: { id: existing.deptSectionId } }) : null;
+      await req.prisma.activityLog.create({
+        data: { action: `Dept section changed from ${old?.name || 'none'} to ${updated.deptSection?.name || 'none'}`, ticketId, performedById: req.session.userId },
+      });
+    }
     if ((existing.section || null) !== (updated.section || null)) {
       const lbl = v => SECTION_LABEL[v] || 'none';
       await req.prisma.activityLog.create({
@@ -217,6 +242,12 @@ router.patch('/:id', requireAuth, async (req, res) => {
           ticketId,
           performedById: req.session.userId,
         },
+      });
+    }
+
+    if (autoDue) {
+      await req.prisma.activityLog.create({
+        data: { action: `Due date set to ${autoDue.toISOString().split('T')[0]} (PC Health: 1 day after assignment)`, ticketId, performedById: req.session.userId },
       });
     }
 

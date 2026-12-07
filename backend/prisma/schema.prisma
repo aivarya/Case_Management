@@ -66,6 +66,8 @@ model Ticket {
 
   departmentId Int?
   department   Department? @relation(fields: [departmentId], references: [id])
+  deptSectionId Int?
+  deptSection  Section?    @relation(fields: [deptSectionId], references: [id], onDelete: SetNull)
   contactId    Int?
   contact      Contact?    @relation(fields: [contactId], references: [id], onDelete: SetNull)
   priority    Priority  @default(MEDIUM)
@@ -169,16 +171,40 @@ model PcReport {
 }
 
 // A shop, outlet or back-office team. Replaces the free-text Requestor field.
+// Main departments only (code M01...). Finer detail sits in Section, which a ticket can carry.
 model Department {
   id        Int      @id @default(autoincrement())
   name      String   @unique
+  code      String?  @unique
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
 
+  sections  DepartmentSection[]
   logins    User[]
   contacts  Contact[]
   tickets   Ticket[]
   pcs       Pc[]
+}
+
+// Section master (Café, Bakery, Transport...). One section can belong to many departments:
+// every store uses the same retail sections. Not the same thing as the IT section on a ticket.
+model Section {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  departments DepartmentSection[]
+  tickets     Ticket[]
+}
+
+model DepartmentSection {
+  departmentId Int
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  sectionId    Int
+  section      Section    @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@id([departmentId, sectionId])
 }
 
 // A person in a department the IT team can reach (Point of Contact). Managed by the

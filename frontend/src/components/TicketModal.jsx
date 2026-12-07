@@ -5,6 +5,7 @@ import SmartTextarea from './SmartTextarea';
 import { CHANNELS, channelLabel, PAUSE_REASONS, WAIT_REASONS, fmtDur, fmtClock, dubaiTime, dubaiDate } from '../worktime';
 import { useAuth } from '../App';
 import DeptFields from './DeptFields';
+import { deptLabel } from '../dept';
 import SectionField, { withAssignee } from './SectionField';
 
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
@@ -114,6 +115,7 @@ export default function TicketModal({ ticketId, onClose, onUpdated }) {
         title: t.title,
         description: t.description || '',
         departmentId: t.department?.id || '',
+        deptSectionId: t.deptSection?.id || '',
         contactId: t.contact?.id || '',
         channel: t.channel || '',
         reportedBy: t.reportedBy || '',
@@ -167,6 +169,7 @@ export default function TicketModal({ ticketId, onClose, onUpdated }) {
         ...form,
         channel: form.channel || null,
         departmentId: form.departmentId || null,
+        deptSectionId: form.deptSectionId || null,
         contactId: form.contactId || null,
         assignedToId: form.assignedToId || null,
         section: form.section || null,
@@ -307,7 +310,7 @@ export default function TicketModal({ ticketId, onClose, onUpdated }) {
           <div className="tk-main">
             {!ticket.assignedTo && !done && (
               <div className="tk-unassigned" role="status">
-                <span>Nobody owns this ticket yet{ticket.channel === 'PORTAL' ? ` (raised in the portal by ${ticket.department?.name || 'a department'})` : ''}</span>
+                <span>Nobody owns this ticket yet{ticket.channel === 'PORTAL' ? ` (raised in the portal by ${deptLabel(ticket) || 'a department'})` : ''}</span>
                 <div className="tk-unassigned-btns">
                   <button type="button" className="btn btn-primary btn-sm" disabled={busy || !me} onClick={() => assignNow(me.id)}>Assign to me</button>
                   <select className="select" aria-label="Assign to another agent" value={handTo} disabled={busy}
@@ -365,7 +368,7 @@ export default function TicketModal({ ticketId, onClose, onUpdated }) {
               {ticket.contact && String(form.contactId) === String(ticket.contact.id) ? (
                 <div className="tk-contact">
                   <span className="tk-contact-name">{ticket.contact.name}</span>
-                  <span className="tk-contact-role">{[ticket.contact.role, ticket.department?.name].filter(Boolean).join(' · ')}</span>
+                  <span className="tk-contact-role">{[ticket.contact.role, deptLabel(ticket)].filter(Boolean).join(' · ')}</span>
                   <div className="tk-contact-btns">
                     <a className="btn btn-ghost btn-sm" href={`tel:${ticket.contact.mobile}`}>Call {ticket.contact.mobile}</a>
                     {ticket.contact.email && <a className="btn btn-ghost btn-sm" href={`mailto:${ticket.contact.email}?subject=${encodeURIComponent(`Ticket #${ticket.id}: ${ticket.title}`)}`}>Email</a>}

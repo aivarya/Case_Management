@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { api } from '../api';
+import { deptLabel } from '../dept';
 
 // PC Health (admin only). Each enrolled PC reports itself once a day. The admin sees what is
 // flagged, raises a ticket with a comment and an assignee, and is told when a closed ticket's
@@ -284,7 +285,7 @@ function PcDetail({ id, assignees, departments, onClose, onChanged }) {
                   <select className="select" style={{ width: 'auto' }} value={pc.departmentId || ''}
                     onChange={e => api.updatePc(pc.id, { departmentId: e.target.value || null }).then(refresh)}>
                     <option value="">None</option>
-                    {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+                    {departments.map(d => <option key={d.id} value={d.id}>{deptLabel(d)}</option>)}
                   </select>
                 </div>
                 <div style={{ alignSelf: 'end' }}>
@@ -417,6 +418,7 @@ export default function PcHealth() {
   const [assignees, setAssignees] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [filter, setFilter] = useState('attention');
+  const [sort, setSort] = useState({ key: null, dir: 1 });
   // "View PC Health report" on a ticket links here with ?pc=<id>.
   const [open, setOpen] = useState(() => Number(new URLSearchParams(window.location.search).get('pc')) || null);
 
@@ -430,8 +432,28 @@ export default function PcHealth() {
   const active = pcs.filter(p => p.active);
   const status = p => (p.silent ? 'SILENT' : p.lastResult || 'SILENT');
   const attention = p => p.silent || p.gaps > 0 || (p.lastResult && p.lastResult !== 'OK');
+  // Default order puts the worst PCs first; clicking a column header sorts by it, clicking again reverses.
+  const priority = (a, b) => (b.gaps - a.gaps) || (Number(b.silent) - Number(a.silent)) || (b.lastFails - a.lastFails) || (b.lastWarns - a.lastWarns);
+  const RANK = { FAIL: 0, SILENT: 1, WARN: 2, OK: 3 };
+  const openTickets = p => p.tickets.filter(t => t.status !== 'DONE').length;
+  const flaggedCount = p => p.checks.filter(c => c.status !== 'OK' && !c.excluded).length;
+  const SORTS = {
+    name: (a, b) => a.name.localeCompare(b.name),
+    dept: (a, b) => (deptLabel(a.department) || '~').localeCompare(deptLabel(b.department) || '~'),
+    result: (a, b) => (RANK[status(a)] - RANK[status(b)]) || priority(a, b),
+    problems: (a, b) => flaggedCount(b) - flaggedCount(a),
+    last: (a, b) => new Date(b.lastReportAt || 0) - new Date(a.lastReportAt || 0),
+    signed: (a, b) => (a.signedIn || '~').localeCompare(b.signedIn || '~'),
+    tickets: (a, b) => (b.gaps - a.gaps) || (openTickets(b) - openTickets(a)),
+  };
   const shown = (filter === 'all' ? pcs : filter === 'retired' ? pcs.filter(p => !p.active) : active.filter(attention))
-    .sort((a, b) => (b.gaps - a.gaps) || (Number(b.silent) - Number(a.silent)) || (b.lastFails - a.lastFails) || (b.lastWarns - a.lastWarns));
+    .sort((a, b) => sort.key ? (SORTS[sort.key](a, b) * sort.dir || a.name.localeCompare(b.name)) : priority(a, b));
+  const SortTh = ({ k, children }) => (
+    <th style={{ cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }} title="Click to sort"
+      onClick={() => setSort(s => s.key === k ? (s.dir === 1 ? { key: k, dir: -1 } : { key: null, dir: 1 }) : { key: k, dir: 1 })}>
+      {children}{sort.key === k ? (sort.dir === 1 ? ' ▼' : ' ▲') : ''}
+    </th>
+  );
   const count = s => active.filter(p => status(p) === s).length;
   const gaps = active.reduce((n, p) => n + p.gaps, 0);
   // Every exclusion on every PC, with what the PC reports for that check today.
@@ -502,7 +524,11 @@ export default function PcHealth() {
       ) : (
         <table className="data-table">
           <thead>
-            <tr><th>PC</th><th>Department</th><th>Result</th><th>Problems</th><th>Last report</th><th>Signed in</th><th>Tickets</th></tr>
+            <tr>
+              <SortTh k="name">PC</SortTh><SortTh k="dept">Department</SortTh><SortTh k="result">Result</SortTh>
+              <SortTh k="problems">Problems</SortTh><SortTh k="last">Last report</SortTh>
+              <SortTh k="signed">Signed in</SortTh><SortTh k="tickets">Tickets</SortTh>
+            </tr>
           </thead>
           <tbody>
             {shown.map(p => {
@@ -510,7 +536,7 @@ export default function PcHealth() {
               return (
                 <tr key={p.id} style={{ cursor: 'pointer', opacity: p.active ? 1 : 0.5 }} onClick={() => setOpen(p.id)}>
                   <td><strong>{p.name}</strong><br /><span style={{ fontSize: '0.8rem', color: '#6b7280' }}>{p.serial}</span></td>
-                  <td>{p.department?.name || '-'}</td>
+                  <td>{deptLabel(p.department) || '-'}</td>
                   <td><Badge status={status(p)} /></td>
                   <td style={{ fontSize: '0.85rem' }}>{flagged.slice(0, 3).map(c => c.short || c.check).join(', ')}{flagged.length > 3 ? ` +${flagged.length - 3}` : ''}
                     {p.exclusions?.length > 0 && <span style={{ color: '#6b7280' }}>{flagged.length ? ' · ' : ''}{p.exclusions.length} excluded</span>}</td>

@@ -4,6 +4,7 @@ import { api } from '../api';
 import { useAuth } from '../App';
 import TicketModal from '../components/TicketModal';
 import CreateTicketForm from './CreateTicketForm';
+import { deptLabel } from '../dept';
 
 // Unassigned is not a status: it holds To do tickets nobody owns yet (portal tickets land here).
 const COLUMNS = [
@@ -111,7 +112,7 @@ function BoardCard({ ticket, onOpen, onMove, onAssign, me, agents }) {
           </svg>
         )}
       </div>
-      {ticket.department && <div className="kb-dept">{ticket.department.name}{ticket.reportedBy ? ` · ${ticket.reportedBy}` : ''}</div>}
+      {ticket.department && <div className="kb-dept">{deptLabel(ticket)}{ticket.reportedBy ? ` · ${ticket.reportedBy}` : ''}</div>}
       {waiting && me && (
         <button type="button" className="btn btn-primary btn-sm kb-take"
           onClick={e => { e.stopPropagation(); onAssign(ticket.id, me.id); }}>Assign to me</button>
@@ -195,7 +196,7 @@ export default function KanbanBoard() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return tickets.filter(t => {
-      if (q && !(`${t.title} ${t.id} ${t.department?.name || ''} ${t.requestor || ''} ${t.reportedBy || ''}`.toLowerCase().includes(q))) return false;
+      if (q && !(`${t.title} ${t.id} ${deptLabel(t)} ${t.requestor || ''} ${t.reportedBy || ''}`.toLowerCase().includes(q))) return false;
       if (assignee === 'none' && t.assignedTo) return false;
       if (assignee && assignee !== 'none' && String(t.assignedTo?.id) !== assignee) return false;
       if (priority && t.priority !== priority) return false;

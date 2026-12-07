@@ -338,6 +338,8 @@ router.post('/:id/ticket', requireAdmin, async (req, res) => {
         departmentId: pc.departmentId,
         createdById: me,
         assignedToId: assignee,
+        // Due 24 hours after it is assigned, so nobody has to set it by hand (changing it later asks for a reason).
+        dueDate: assignee ? new Date(Date.now() + 24 * 3600 * 1000) : null,
         // Always Endpoint Support, whoever it goes to; the agent can change it on the ticket.
         section: PC_HEALTH_SECTION,
         pcId: pc.id,

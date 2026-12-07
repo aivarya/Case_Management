@@ -109,10 +109,82 @@ function ContactsPanel({ dept }) {
   );
 }
 
+// Section master: each section and the departments that may use it. Click a department chip to add or remove it.
+function SectionsPanel({ depts, onChanged }) {
+  const [sections, setSections] = useState(null);
+  const [newName, setNewName] = useState('');
+  const [editing, setEditing] = useState(null);
+  const [error, setError] = useState('');
+
+  const load = () => api.getSections().then(setSections).catch(e => setError(e.message));
+  useEffect(() => { load(); }, []);
+
+  const run = async fn => {
+    setError('');
+    try { await fn(); load(); onChanged(); } catch (err) { setError(err.message); }
+  };
+  const toggleDept = (s, deptId) => {
+    const ids = s.departmentIds.includes(deptId) ? s.departmentIds.filter(x => x !== deptId) : [...s.departmentIds, deptId];
+    run(() => api.updateSection(s.id, { departmentIds: ids }));
+  };
+  const add = e => {
+    e.preventDefault();
+    const name = newName.trim();
+    if (name) run(() => api.createSection(name)).then(() => setNewName(''));
+  };
+
+  if (!sections) return <p className="lv-muted">{error || 'Loading sections...'}</p>;
+  const nameOf = id => depts.find(d => d.id === id)?.name || '?';
+  return (
+    <div className="eu-list">
+      <form className="eu-newdept" onSubmit={add}>
+        <input className="input" placeholder="New section" value={newName} onChange={e => setNewName(e.target.value)} />
+        <button className="btn btn-primary">Add section</button>
+      </form>
+      {error && <p className="error-text">{error}</p>}
+      {sections.map(s => (
+        <div key={s.id} className={`eu-card${s.active ? '' : ' eu-off'}`}>
+          <div className="eu-row">
+            <div className="eu-main">
+              <div className="eu-name">{s.name}{!s.active && <span className="eu-tag">Hidden</span>}</div>
+              <div className="eu-meta">
+                {s.departmentIds.length ? s.departmentIds.map(nameOf).sort().join(', ') : 'Not used by any department'}
+                {' · '}{s._count.tickets} ticket{s._count.tickets === 1 ? '' : 's'}
+              </div>
+            </div>
+            <div className="eu-btns">
+              <button className="btn btn-ghost btn-sm" onClick={() => setEditing(editing === s.id ? null : s.id)}>
+                {editing === s.id ? 'Done' : 'Departments'}
+              </button>
+              <button className="btn btn-ghost btn-sm" title={s.active ? 'Hide from the Dept section dropdown' : 'Show in the Dept section dropdown'}
+                onClick={() => run(() => api.updateSection(s.id, { active: !s.active }))}>
+                {s.active ? 'Hide' : 'Show'}
+              </button>
+            </div>
+          </div>
+          {editing === s.id && (
+            <div className="eu-reset" style={{ flexWrap: 'wrap' }}>
+              {depts.map(d => {
+                const on = s.departmentIds.includes(d.id);
+                return (
+                  <button key={d.id} type="button" className="chip"
+                    style={on ? { background: 'var(--primary)', color: '#fff', borderColor: 'var(--primary)' } : undefined}
+                    onClick={() => toggleDept(s, d.id)}>{d.name}</button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function EndUsers() {
   const [depts, setDepts] = useState(null);
   const [error, setError] = useState('');
   const [flash, setFlash] = useState('');
+  const [tab, setTab] = useState('depts');
   const [newDept, setNewDept] = useState('');
   const [creatingFor, setCreatingFor] = useState(null);
   const [openContacts, setOpenContacts] = useState(null);
@@ -132,7 +204,7 @@ export default function EndUsers() {
     e.preventDefault();
     const name = newDept.trim();
     if (!name) return;
-    run(() => api.createDepartment(name), `${name} added.`).then(() => setNewDept(''));
+    run(() => api.createDepartment(name), `${name} added. Give it sections on the Sections tab.`).then(() => setNewDept(''));
   };
 
   const doReset = (login, dept) => {
@@ -152,15 +224,23 @@ export default function EndUsers() {
           <h1>End users</h1>
           <p className="eu-sub">One shared portal login per department or outlet. {withLogin} of {depts.length} departments have one.</p>
         </div>
-        <form className="eu-newdept" onSubmit={addDept}>
-          <input className="input" placeholder="New department or outlet" value={newDept} onChange={e => setNewDept(e.target.value)} />
-          <button className="btn btn-primary">Add department</button>
-        </form>
+        {tab === 'depts' && (
+          <form className="eu-newdept" onSubmit={addDept}>
+            <input className="input" placeholder="New department or outlet" value={newDept} onChange={e => setNewDept(e.target.value)} />
+            <button className="btn btn-primary">Add department</button>
+          </form>
+        )}
+      </div>
+
+      <div className="inv-tabs" style={{ display: 'flex', borderBottom: '1px solid var(--border)', marginBottom: '1rem' }}>
+        <button className="inv-tab" style={tab === 'depts' ? { color: 'var(--primary)', borderBottomColor: 'var(--primary)' } : undefined} onClick={() => setTab('depts')}>Departments</button>
+        <button className="inv-tab" style={tab === 'sections' ? { color: 'var(--primary)', borderBottomColor: 'var(--primary)' } : undefined} onClick={() => setTab('sections')}>Sections</button>
       </div>
 
       {flash && <div className="pt-flash">{flash}</div>}
       {error && <p className="error-text">{error}</p>}
 
+      {tab === 'sections' ? <SectionsPanel depts={depts} onChanged={load} /> : (
       <div className="eu-list">
         {depts.map(d => {
           const login = d.logins[0];
@@ -168,9 +248,15 @@ export default function EndUsers() {
             <div key={d.id} className={`eu-card${d.active ? '' : ' eu-off'}`}>
               <div className="eu-row">
                 <div className="eu-main">
-                  <div className="eu-name">{d.name}{!d.active && <span className="eu-tag">Hidden</span>}</div>
+                  <div className="eu-name">
+                    {d.code && <span className="eu-tag">{d.code}</span>}{' '}{d.name}
+                    {!d.active && <span className="eu-tag">Hidden</span>}
+                  </div>
                   <div className="eu-meta">
                     {d._count.contacts} contact{d._count.contacts === 1 ? '' : 's'} · {d._count.tickets} ticket{d._count.tickets === 1 ? '' : 's'}
+                  </div>
+                  <div className="eu-meta">
+                    Sections: {d.sections.filter(s => s.active).map(s => s.name).join(', ') || 'none'}
                   </div>
                 </div>
                 <div className="eu-login">
@@ -221,6 +307,7 @@ export default function EndUsers() {
         })}
         {depts.length === 0 && <p className="lv-muted">No departments yet. Add the first one above.</p>}
       </div>
+      )}
     </div>
   );
 }

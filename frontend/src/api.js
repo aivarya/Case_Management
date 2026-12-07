@@ -86,6 +86,9 @@ export const api = {
   // Departments, their contacts and their portal login (agents and admins)
   getDepartments: () => request('/departments'),
   createDepartment: (name) => request('/departments', { method: 'POST', body: JSON.stringify({ name }) }),
+  getSections: () => request('/departments/sections'),
+  createSection: (name) => request('/departments/sections', { method: 'POST', body: JSON.stringify({ name }) }),
+  updateSection: (id, data) => request(`/departments/sections/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   updateDepartment: (id, data) => request(`/departments/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   getDepartmentContacts: (id) => request(`/departments/${id}/contacts`),
   addDepartmentContact: (id, data) => request(`/departments/${id}/contacts`, { method: 'POST', body: JSON.stringify(data) }),
