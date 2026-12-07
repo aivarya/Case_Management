@@ -45,6 +45,70 @@ router.patch('/:id/disable', requireAdmin, async (req, res) => {
   }
 });
 
+// Sign a user out everywhere. The role is held in the session, so after a role change or a
+// password reset the old session must go, or it keeps the old rights until it expires.
+function endSessions(req, userId) {
+  const store = req.sessionStore;
+  if (!store || typeof store.all !== 'function') return Promise.resolve();
+  return new Promise(resolve => {
+    store.all((err, sessions) => {
+      if (err || !sessions) return resolve();
+      const list = Array.isArray(sessions) ? sessions.map(s => [s.id, s]) : Object.entries(sessions);
+      const ids = list.filter(([, s]) => s && s.userId === userId).map(([id]) => id);
+      let left = ids.length;
+      if (!left) return resolve();
+      ids.forEach(id => store.destroy(id, () => { if (--left === 0) resolve(); }));
+    });
+  });
+}
+
+// PATCH /api/users/:id — admin edits name, email, role; optional new password
+router.patch('/:id', requireAdmin, async (req, res) => {
+  const userId = Number(req.params.id);
+  const { name, email, role, password } = req.body;
+  try {
+    const user = await req.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || user.role === 'PORTAL') return res.status(404).json({ error: 'User not found' });
+
+    const data = {};
+    if (name !== undefined) {
+      if (!String(name).trim()) return res.status(400).json({ error: 'Name is required' });
+      data.name = String(name).trim();
+    }
+    if (email !== undefined) {
+      const e = String(email).trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return res.status(400).json({ error: 'Enter a valid email' });
+      if (e !== user.email.toLowerCase()) {
+        const taken = await req.prisma.user.findFirst({ where: { email: { equals: e, mode: 'insensitive' }, NOT: { id: userId } } });
+        if (taken) return res.status(409).json({ error: 'Email already in use' });
+      }
+      data.email = e;
+    }
+    if (role !== undefined && role !== user.role) {
+      if (!['ADMIN', 'AGENT'].includes(role)) return res.status(400).json({ error: 'Role must be Admin or Agent' });
+      if (userId === req.session.userId) return res.status(400).json({ error: 'You cannot change your own role' });
+      data.role = role;
+    }
+    if (password) {
+      if (String(password).length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' });
+      data.passwordHash = await bcrypt.hash(String(password), 12);
+    }
+    if (!Object.keys(data).length) return res.status(400).json({ error: 'Nothing to change' });
+
+    const updated = await req.prisma.user.update({
+      where: { id: userId },
+      data,
+      select: { id: true, name: true, email: true, role: true, disabled: true, createdAt: true },
+    });
+    // Another user's role or password changed: sign them out so it applies at once.
+    if ((data.role || data.passwordHash) && userId !== req.session.userId) await endSessions(req, userId);
+    res.json(updated);
+  } catch (err) {
+    console.error('Edit user error:', err.message);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 // DELETE /api/users/:id — admin only
 router.delete('/:id', requireAdmin, async (req, res) => {
   const userId = Number(req.params.id);

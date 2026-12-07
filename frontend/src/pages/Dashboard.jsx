@@ -567,8 +567,10 @@ export default function Dashboard() {
   const [invoices, setInvoices] = useState([]);
   const [suppliers, setSuppliers] = useState([]);
   const [periodDays, setPeriodDays] = useState(7);
+  const [rotation, setRotation] = useState(null);
 
   useEffect(() => { loadTickets(); }, []);
+  useEffect(() => { api.getRotation().then(setRotation).catch(() => {}); }, []);
 
   useEffect(() => {
     if (user?.role !== 'ADMIN') return;
@@ -622,6 +624,15 @@ export default function Dashboard() {
           <button className="btn btn-primary dx-new" onClick={() => setShowCreate(true)}>+ New ticket</button>
         </div>
       </div>
+
+      {rotation && rotation.mine.length > 0 && (
+        <p className="dx-tagline" style={{ margin: '0 0 1rem' }}>
+          <strong>Your departments</strong> (Plan {rotation.activePlan}
+          {rotation.nextSwitch && !rotation.skipNext
+            ? `, until ${new Date(new Date(rotation.nextSwitch).getTime() - 1).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Dubai' })}`
+            : ''}): {rotation.mine.join(', ')}
+        </p>
+      )}
 
       <div className="dx-kpis">
         <KpiCard icon="ticket" label="Open tickets" value={openCount} onClick={() => toList('open')} />

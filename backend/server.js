@@ -20,6 +20,8 @@ const portalRoutes = require('./routes/portal');
 const pcHealthRoutes = require('./routes/pchealth');
 const { startCompassSchedule } = require('./lib/compass');
 const { startCheckSchedule } = require('./lib/checks');
+const rotationRoutes = require('./routes/rotation');
+const { startRotationSchedule } = require('./lib/rotation');
 
 const prisma = new PrismaClient();
 const app = express();
@@ -65,6 +67,7 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/departments', departmentRoutes);
 app.use('/api/portal', portalRoutes);
 app.use('/api/pchealth', pcHealthRoutes);
+app.use('/api/rotation', rotationRoutes);
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
@@ -72,4 +75,5 @@ app.listen(PORT, () => {
   console.log(`IT Case Manager API running on http://localhost:${PORT}`);
   startCompassSchedule(prisma);
   startCheckSchedule(prisma);
+  startRotationSchedule(prisma);
 });

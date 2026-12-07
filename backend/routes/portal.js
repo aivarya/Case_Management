@@ -1,5 +1,6 @@
 const express = require('express');
 const { requirePortal } = require('../middleware/auth');
+const { rotationAssignee, autoAssignNote } = require('../lib/rotation');
 const router = express.Router();
 
 // Every route here is for a department portal login and is scoped to its department.
@@ -114,6 +115,8 @@ router.post('/tickets', async (req, res) => {
     if (!contact || !contact.active || contact.departmentId !== req.portalUser.departmentId) {
       return res.status(400).json({ error: 'Please choose your name from the list' });
     }
+    const auto = await rotationAssignee(req.prisma, { departmentId: req.portalUser.departmentId });
+    const home = auto ? await req.prisma.user.findUnique({ where: { id: auto.id }, select: { section: true } }) : null;
     const ticket = await req.prisma.ticket.create({
       data: {
         title,
@@ -125,12 +128,13 @@ router.post('/tickets', async (req, res) => {
         contactId: contact.id,
         reportedBy: contact.name,
         createdById: req.portalUser.id,
-        assignedToId: null,
+        assignedToId: auto ? auto.id : null,
+        section: home?.section || null,
       },
       select: TICKET_VIEW,
     });
     await req.prisma.activityLog.create({
-      data: { action: `Ticket raised in the portal by ${contact.name}`, ticketId: ticket.id, performedById: req.portalUser.id },
+      data: { action: `Ticket raised in the portal by ${contact.name}${auto ? ` · ${autoAssignNote(auto)}` : ''}`, ticketId: ticket.id, performedById: req.portalUser.id },
     });
     res.status(201).json(ticket);
   } catch (err) { console.error(err); res.status(500).json({ error: 'Server error' }); }

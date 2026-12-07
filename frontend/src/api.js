@@ -47,7 +47,8 @@ export const api = {
   // Users
   getUsers: () => request('/users'),
   createUser: (data) => request('/users', { method: 'POST', body: JSON.stringify(data) }),
-  toggleDisableUser: (id) => request(`/users/${id}/disable`, { method: 'PATCH' }),
+  updateUser: (id, data) => request(`/users/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  toggleDisableUser:(id) => request(`/users/${id}/disable`, { method: 'PATCH' }),
   deleteUser: (id) => request(`/users/${id}`, { method: 'DELETE' }),
 
   // Suppliers (admin only)
@@ -94,6 +95,14 @@ export const api = {
   addDepartmentContact: (id, data) => request(`/departments/${id}/contacts`, { method: 'POST', body: JSON.stringify(data) }),
   createPortalLogin: (deptId, data) => request(`/departments/${deptId}/login`, { method: 'POST', body: JSON.stringify(data) }),
   updatePortalLogin: (userId, data) => request(`/departments/login/${userId}`, { method: 'PATCH', body: JSON.stringify(data) }),
+
+  // Agent rotation (read: everyone signed in; changes: admin)
+  getRotation: () => request('/rotation'),
+  updateRotationDept: (id, data) => request(`/rotation/departments/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  switchRotation: () => request('/rotation/switch', { method: 'POST' }),
+  skipRotation: (skip) => request('/rotation/skip', { method: 'POST', body: JSON.stringify({ skip }) }),
+  pauseRotation: (paused) => request('/rotation/pause', { method: 'POST', body: JSON.stringify({ paused }) }),
+  setRotationDays: (days) => request('/rotation/schedule', { method: 'PATCH', body: JSON.stringify({ days }) }),
 
   // PC Health (admin only)
   getPcs: () => request('/pchealth'),

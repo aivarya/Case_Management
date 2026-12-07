@@ -53,6 +53,9 @@ model User {
   timeEntries     TimeEntry[]
   checksOwned     RecurringCheck[]
   pcExclusions    PcExclusion[]
+  rotationA       DeptRotation[] @relation("RotationA")
+  rotationB       DeptRotation[] @relation("RotationB")
+  rotationLogs    RotationLog[]  @relation("RotationLogBy")
 }
 
 model Ticket {
@@ -179,11 +182,49 @@ model Department {
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
 
+  // Number of staff in the department; weights the rotation split between agents.
+  userCount Int      @default(0)
+
   sections  DepartmentSection[]
   logins    User[]
   contacts  Contact[]
   tickets   Ticket[]
   pcs       Pc[]
+  rotation  DeptRotation?
+}
+
+// Agent rotation. Each department has an owner in Plan A and in Plan B; new tickets with
+// a department and no assignee go to the owner in the active plan. Same agent in both = fixed.
+model DeptRotation {
+  departmentId Int        @id
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  planAId      Int?
+  planA        User?      @relation("RotationA", fields: [planAId], references: [id], onDelete: SetNull)
+  planBId      Int?
+  planB        User?      @relation("RotationB", fields: [planBId], references: [id], onDelete: SetNull)
+}
+
+// One row (id 1). Switches A and B on the given days of the month at 00:00 Dubai time.
+model RotationState {
+  id           Int       @id @default(1)
+  activePlan   String    @default("A")
+  switchDays   Int[]     @default([1, 15])
+  paused       Boolean   @default(false)
+  skipNext     Boolean   @default(false)
+  // The last scheduled switch time already dealt with, so a date is never acted on twice.
+  lastBoundary DateTime?
+  updatedAt    DateTime  @updatedAt
+}
+
+model RotationLog {
+  id            Int      @id @default(autoincrement())
+  action        String   // SWITCH, SKIPPED, PAUSED, RESUMED, SCHEDULE, EDIT
+  fromPlan      String?
+  toPlan        String?
+  note          String?
+  performedById Int?
+  performedBy   User?    @relation("RotationLogBy", fields: [performedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
 }
 
 // Section master (Café, Bakery, Transport...). One section can belong to many departments:

@@ -1,7 +1,31 @@
-import { useState } from 'react';
+import { useState, Fragment } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../App';
 import { api } from '../api';
+
+// Menu in groups: ticket views, IT monitoring, records, admin. A thin divider separates groups.
+const NAV_GROUPS = [
+  [
+    { to: '/', label: 'Dashboard' },
+    { to: '/myday', label: 'My day' },
+    { to: '/kanban', label: 'Kanban' },
+    { to: '/list', label: 'List' },
+    { to: '/calendar', label: 'Calendar' },
+  ],
+  [
+    { to: '/pchealth', label: 'PC Health', admin: true },
+    { to: '/checks', label: 'Recurring checks', admin: true },
+    { to: '/time', label: 'Time', admin: true },
+  ],
+  [
+    { to: '/endusers', label: 'End users' },
+    { to: '/invoices', label: 'Invoices', admin: true },
+    { to: '/compass', label: 'CW Compass', admin: true },
+  ],
+  [
+    { to: '/admin', label: 'Admin', admin: true },
+  ],
+];
 
 function ChangePasswordModal({ onClose }) {
   const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
@@ -82,30 +106,18 @@ export default function Navbar() {
           {menuOpen ? '✕' : '☰'}
         </button>
         <div className={`navbar-links${menuOpen ? ' open' : ''}`}>
-          <NavLink to="/myday" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>My day</NavLink>
-          <NavLink to="/" end className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Dashboard</NavLink>
-          <NavLink to="/kanban" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Kanban</NavLink>
-          <NavLink to="/calendar" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Calendar</NavLink>
-          <NavLink to="/list" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>List</NavLink>
-          <NavLink to="/endusers" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>End users</NavLink>
-          {user?.role === 'ADMIN' && (
-            <NavLink to="/invoices" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Invoices</NavLink>
-          )}
-          {user?.role === 'ADMIN' && (
-            <NavLink to="/compass" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>CW Compass</NavLink>
-          )}
-          {user?.role === 'ADMIN' && (
-            <NavLink to="/time" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Time</NavLink>
-          )}
-          {user?.role === 'ADMIN' && (
-            <NavLink to="/checks" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Recurring checks</NavLink>
-          )}
-          {user?.role === 'ADMIN' && (
-            <NavLink to="/pchealth" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>PC Health</NavLink>
-          )}
-          {user?.role === 'ADMIN' && (
-            <NavLink to="/admin"className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>Admin</NavLink>
-          )}
+          {NAV_GROUPS.map((group, gi) => {
+            const items = group.filter(i => !i.admin || user?.role === 'ADMIN');
+            if (!items.length) return null;
+            return (
+              <Fragment key={gi}>
+                {gi > 0 && <span className="nav-sep" aria-hidden="true" />}
+                {items.map(i => (
+                  <NavLink key={i.to} to={i.to} end={i.to === '/'} className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'} onClick={closeMenu}>{i.label}</NavLink>
+                ))}
+              </Fragment>
+            );
+          })}
         </div>
         <div className={`navbar-user${menuOpen ? ' open' : ''}`}>
           <span className="user-name">{user?.name}</span>

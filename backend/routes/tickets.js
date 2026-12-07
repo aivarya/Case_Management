@@ -2,6 +2,7 @@ const express = require('express');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 const { resolutionProblem, timerState } = require('../lib/worktime');
 const { resolveSection, SECTION_LABEL } = require('../lib/sections');
+const { rotationAssignee, autoAssignNote } = require('../lib/rotation');
 
 const CHANNELS = ['CALL', 'WALK_IN', 'WHATSAPP', 'EMAIL', 'SELF', 'SCHEDULED', 'PORTAL', 'PC_HEALTH'];
 const channelOf = c => (CHANNELS.includes(c) ? c : null);
@@ -84,7 +85,10 @@ router.post('/', requireAuth, async (req, res) => {
 
   try {
     const links = await linkFields(req.prisma, req.body);
-    const section = await resolveSection(req.prisma, req.body);
+    // No assignee picked: the department's owner in the active rotation plan takes it.
+    const auto = assignedToId ? null : await rotationAssignee(req.prisma, { departmentId: links.departmentId, section: req.body.section });
+    const body = auto ? { ...req.body, assignedToId: auto.id } : req.body;
+    const section = await resolveSection(req.prisma, body);
     const ticket = await req.prisma.ticket.create({
       data: {
         title,
@@ -98,14 +102,14 @@ router.post('/', requireAuth, async (req, res) => {
         status: status || 'TODO',
         dueDate: dueDate ? new Date(dueDate) : null,
         createdById: req.session.userId,
-        assignedToId: assignedToId ? Number(assignedToId) : null,
+        assignedToId: auto ? auto.id : assignedToId ? Number(assignedToId) : null,
       },
       include: PEOPLE,
     });
 
     await req.prisma.activityLog.create({
       data: {
-        action: 'Ticket created',
+        action: auto ? `Ticket created · ${autoAssignNote(auto)}` : 'Ticket created',
         ticketId: ticket.id,
         performedById: req.session.userId,
       },

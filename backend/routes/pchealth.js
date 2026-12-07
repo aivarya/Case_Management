@@ -23,6 +23,7 @@ const fs = require('fs');
 const path = require('path');
 const { requireAdmin } = require('../middleware/auth');
 const { PC_HEALTH_SECTION } = require('../lib/sections');
+const { rotationAssignee, autoAssignNote } = require('../lib/rotation');
 const { shortOf, topicOf, actionOf, summaryOf, titleTopics } = require('../lib/pcchecks');
 const router = express.Router();
 
@@ -321,13 +322,16 @@ router.post('/:id/ticket', requireAdmin, async (req, res) => {
       `   Start-ScheduledTask -TaskPath '\\Acronis\\' -TaskName 'Acronis Agent Sync'\n` +
       `This sends a new report, so the fix shows up in Case Manager.`;
 
-    const assignee = assignedToId ? Number(assignedToId) : null;
+    let assignee = assignedToId ? Number(assignedToId) : null;
     let assigneeName = null;
     if (assignee) {
       const u = await prisma.user.findFirst({ where: { id: assignee, disabled: false, role: { in: ['ADMIN', 'AGENT'] } } });
       if (!u) return res.status(400).json({ error: 'That assignee is not an active agent' });
       assigneeName = u.name;
     }
+    // No assignee picked: the PC's department decides, through the active rotation plan.
+    const auto = assignee ? null : await rotationAssignee(prisma, { departmentId: pc.departmentId, section: PC_HEALTH_SECTION });
+    if (auto) { assignee = auto.id; assigneeName = auto.name; }
     const ticket = await prisma.ticket.create({
       data: {
         title: clip(title, 200),
@@ -350,7 +354,7 @@ router.post('/:id/ticket', requireAdmin, async (req, res) => {
     await prisma.activityLog.create({
       data: {
         ticketId: ticket.id, performedById: me,
-        action: `Created from PC Health (${pc.name}). ${n} finding${n > 1 ? 's' : ''} linked${assigneeName ? ` · Assigned to ${assigneeName}` : ''}`,
+        action: `Created from PC Health (${pc.name}). ${n} finding${n > 1 ? 's' : ''} linked${auto ? ` · ${autoAssignNote(auto)}` : assigneeName ? ` · Assigned to ${assigneeName}` : ''}`,
       },
     });
     if (comment) await prisma.comment.create({ data: { ticketId: ticket.id, authorId: me, body: comment.slice(0, 4000) } });

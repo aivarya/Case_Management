@@ -446,7 +446,8 @@ export default function PcHealth() {
     signed: (a, b) => (a.signedIn || '~').localeCompare(b.signedIn || '~'),
     tickets: (a, b) => (b.gaps - a.gaps) || (openTickets(b) - openTickets(a)),
   };
-  const shown = (filter === 'all' ? pcs : filter === 'retired' ? pcs.filter(p => !p.active) : active.filter(attention))
+  const noDept = active.filter(p => !p.departmentId);
+  const shown = (filter === 'all' ? pcs : filter === 'retired' ? pcs.filter(p => !p.active) : filter === 'nodept' ? noDept : active.filter(attention))
     .sort((a, b) => sort.key ? (SORTS[sort.key](a, b) * sort.dir || a.name.localeCompare(b.name)) : priority(a, b));
   const SortTh = ({ k, children }) => (
     <th style={{ cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }} title="Click to sort"
@@ -482,7 +483,7 @@ export default function PcHealth() {
         <span style={{ color: COLOR.FAIL, fontWeight: gaps ? 700 : 400 }}>{gaps} gaps</span>
       </div>
       <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
-        {[['attention', 'Needs attention'], ['all', 'All PCs'], ['retired', 'Retired'], ['excluded', `Exclusions (${exRows.length})`]].map(([k, label]) => (
+        {[['attention', 'Needs attention'], ['all', 'All PCs'], ['retired', 'Retired'], ['nodept', `No department (${noDept.length})`], ['excluded', `Exclusions (${exRows.length})`]].map(([k, label]) => (
           <button key={k} className={`btn btn-sm ${filter === k ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setFilter(k)}>{label}</button>
         ))}
       </div>
