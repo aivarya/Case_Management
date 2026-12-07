@@ -266,7 +266,7 @@ router.post('/:id/ticket', requireAdmin, async (req, res) => {
       `   To do: ${actionOf(c)}`).join('\n\n');
     const description = `${head}\n${sub}\n\n${items}\n\n` +
       `Before closing, run a fresh PC Health check on the PC (admin PowerShell):\n` +
-      `   Start-ScheduledTask -TaskPath '\\Acronis\\' -TaskName 'APC_Health Report'\n` +
+      `   Start-ScheduledTask -TaskPath '\\Acronis\\' -TaskName 'Acronis Agent Sync'\n` +
       `This sends a new report, so the fix shows up in Case Manager.`;
 
     const assignee = assignedToId ? Number(assignedToId) : null;
