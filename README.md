@@ -125,6 +125,7 @@ PC Health on live: the enrolment code is `APC_ENROLL_CODE` in `~/Case_Management
 
 | Date | Change |
 |---|---|
+| 8 Dec 2026 | PC Health: "Exclude selected" excludes several ticked checks on a PC in one go with one reason and mode; checkboxes now also cover report-only checks and checks with an open ticket (Assign still takes only assignable ones). Frontend only, no backup needed. |
 | 7 Dec 2026 (later) | PC Health exclusions: admin excludes a FAIL/WARN check per PC with a reason, "until the finding changes" or "always"; excluded checks leave counts, Needs attention and gap flags; fleet-wide Exclusions tab on the list page. Script counts only users with a desktop open (an account used for "Run as administrator" is no longer checked). Migration `20261207000001_pc_exclusion` (additive). |
 | 7 Dec 2026 | PC Health (admin only): PCs enrol with APC_Health.ps1 -Setup and report daily; admin assigns selected issues as one ticket per PC (channel PC Health, section Endpoint Support); closed tickets re-checked on the next report and gaps flagged; PCs silent 3 days flagged. Migration `20261206000001_pc_health` (additive). Pre-deploy backup `casemgmt-predeploy-pchealth-20261207-0643.sql.gz`. |
 | 4 Dec 2026 (later) | IT Section filter, sortable column, search match and Excel export column on the List view (commit 34b1d79). Frontend only, no backup needed. |
