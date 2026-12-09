@@ -471,6 +471,13 @@ export default function PcHealth() {
   const [assignees, setAssignees] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [filter, setFilter] = useState('attention');
+  // Office PCs and POS tills are kept apart; "all" shows both together. ?view= wins, then the last choice.
+  const VIEWS = ['office', 'pos', 'all'];
+  const [view, setViewState] = useState(() => {
+    const v = new URLSearchParams(window.location.search).get('view') || localStorage.getItem('pcHealthView');
+    return VIEWS.includes(v) ? v : 'office';
+  });
+  const setView = v => { setViewState(v); localStorage.setItem('pcHealthView', v); };
   const [sort, setSort] = useState({ key: null, dir: 1 });
   // "View PC Health report" on a ticket links here with ?pc=<id>.
   const [open, setOpen] = useState(() => Number(new URLSearchParams(window.location.search).get('pc')) || null);
@@ -482,7 +489,11 @@ export default function PcHealth() {
     api.getDepartments().then(setDepartments).catch(() => {});
   }, []);
 
-  const active = pcs.filter(p => p.active);
+  // A till runs APC_Health -Profile POS, so its report carries the POS checks.
+  const isPos = p => p.checks.some(c => c.area === 'POS');
+  const tillCount = pcs.filter(p => p.active && isPos(p)).length;
+  const inView = view === 'all' ? pcs : pcs.filter(p => (view === 'pos') === isPos(p));
+  const active = inView.filter(p => p.active);
   const status = p => (p.silent ? 'SILENT' : p.lastResult || 'SILENT');
   const attention = p => p.silent || p.gaps > 0 || (p.lastResult && p.lastResult !== 'OK');
   // Default order puts the worst PCs first; clicking a column header sorts by it, clicking again reverses.
@@ -502,10 +513,7 @@ export default function PcHealth() {
     tickets: (a, b) => (b.gaps - a.gaps) || (openTickets(b) - openTickets(a)),
   };
   const noDept = active.filter(p => !p.departmentId);
-  // A till runs APC_Health -Profile POS, so its report carries the POS checks.
-  const isPos = p => p.checks.some(c => c.area === 'POS');
-  const tills = active.filter(isPos);
-  const shown = (filter === 'all' ? pcs : filter === 'retired' ? pcs.filter(p => !p.active) : filter === 'nodept' ? noDept : filter === 'pos' ? tills : active.filter(attention))
+  const shown = (filter === 'all' ? inView : filter === 'retired' ? inView.filter(p => !p.active) : filter === 'nodept' ? noDept : active.filter(attention))
     .sort((a, b) => sort.key ? (SORTS[sort.key](a, b) * sort.dir || a.name.localeCompare(b.name)) : priority(a, b));
   const SortTh = ({ k, children }) => (
     <th style={{ cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }} title="Click to sort"
@@ -516,7 +524,7 @@ export default function PcHealth() {
   const count = s => active.filter(p => status(p) === s).length;
   const gaps = active.reduce((n, p) => n + p.gaps, 0);
   // Every exclusion on every PC, with what the PC reports for that check today.
-  const exRows = pcs.flatMap(p => (p.exclusions || []).map(x => ({ pc: p, x, c: p.checks.find(c => checkKey(c) === x.checkKey) })))
+  const exRows = inView.flatMap(p => (p.exclusions || []).map(x => ({ pc: p, x, c: p.checks.find(c => checkKey(c) === x.checkKey) })))
     .sort((a, b) => a.pc.name.localeCompare(b.pc.name) || a.x.checkKey.localeCompare(b.x.checkKey));
   async function unexclude(pc, x) {
     if (!window.confirm(`Remove the exclusion on "${x.checkKey}" for ${pc.name}? It counts again from now on.`)) return;
@@ -532,6 +540,13 @@ export default function PcHealth() {
         Each PC reports itself once a day. Silent means no report for 3 days. A gap means an agent closed
         a ticket but the PC's next report still shows the problem.
       </p>
+      <div style={{ display: 'inline-flex', border: '1px solid #d1d5db', borderRadius: 8, overflow: 'hidden', marginTop: '0.5rem' }}>
+        {[['office', `Office PCs (${pcs.filter(p => p.active).length - tillCount})`], ['pos', `POS tills (${tillCount})`], ['all', `Everything (${pcs.filter(p => p.active).length})`]].map(([k, label]) => (
+          <button key={k} onClick={() => setView(k)}
+            style={{ border: 0, padding: '0.45rem 1rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.9rem',
+              background: view === k ? '#065f46' : '#fff', color: view === k ? '#fff' : '#374151' }}>{label}</button>
+        ))}
+      </div>
       <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', margin: '1rem 0', fontSize: '1.05rem' }}>
         <span>{active.length} PCs</span>
         <span style={{ color: COLOR.OK }}>{count('OK')} OK</span>
@@ -541,7 +556,7 @@ export default function PcHealth() {
         <span style={{ color: COLOR.FAIL, fontWeight: gaps ? 700 : 400 }}>{gaps} gaps</span>
       </div>
       <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
-        {[['attention', 'Needs attention'], ['all', 'All PCs'], ['pos', `POS tills (${tills.length})`], ['retired', 'Retired'], ['nodept', `No department (${noDept.length})`], ['excluded', `Exclusions (${exRows.length})`]].map(([k, label]) => (
+        {[['attention', 'Needs attention'], ['all', 'All PCs'],['retired', 'Retired'], ['nodept', `No department (${noDept.length})`], ['excluded', `Exclusions (${exRows.length})`]].map(([k, label]) => (
           <button key={k} className={`btn btn-sm ${filter === k ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setFilter(k)}>{label}</button>
         ))}
       </div>
@@ -595,7 +610,7 @@ export default function PcHealth() {
               const top = topPri(p.checks);
               return (
                 <tr key={p.id} style={{ cursor: 'pointer', opacity: p.active ? 1 : 0.5 }} onClick={() => setOpen(p.id)}>
-                  <td><strong>{p.name}</strong>{isPos(p) && <span style={{ marginLeft: 6, fontSize: '0.7rem', padding: '1px 6px', borderRadius: 8, background: '#e0e7ff', color: '#3730a3' }}>POS</span>}<br /><span style={{ fontSize: '0.8rem', color: '#6b7280' }}>{p.serial}</span></td>
+                  <td><strong>{p.name}</strong>{view === 'all' && isPos(p) && <span style={{ marginLeft: 6, fontSize: '0.7rem', padding: '1px 6px', borderRadius: 8, background: '#e0e7ff', color: '#3730a3' }}>POS</span>}<br /><span style={{ fontSize: '0.8rem', color: '#6b7280' }}>{p.serial}</span></td>
                   <td>{deptLabel(p.department) || '-'}</td>
                   <td><Badge status={status(p)} /></td>
                   <td>{top < 9 ? <Pri p={top} /> : '-'}</td>
