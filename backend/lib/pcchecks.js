@@ -161,6 +161,61 @@ const RULES = {
     topic: () => 'local admin access',
     action: () => 'Check whether the access is approved. If not, remove it after confirming IT still has administrative access.',
   },
+  // ---- POS tills (APC_Health -Profile POS)
+  'Defender / Real-time': {
+    priority: () => 1,
+    short: () => 'Defender protection is off',
+    topic: () => 'Defender protection',
+    action: () => 'Turn Defender real-time protection back on; if another antivirus took over, remove it (tills run Defender only).',
+  },
+  'Defender / Definitions': {
+    priority: c => (c.status === 'FAIL' ? 1 : 2),
+    short: () => 'Defender definitions out of date',
+    topic: () => 'Defender definitions',
+    action: () => 'Update Defender (Windows Security > Virus protection updates) and check why the till is not getting updates.',
+  },
+  'Defender / Tamper': {
+    priority: () => 1,
+    short: () => 'Defender tamper protection is off',
+    topic: () => 'tamper protection',
+    action: () => 'Turn Tamper Protection on in Windows Security > Virus and threat protection settings.',
+  },
+  'POS / OB': {
+    priority: () => 1,
+    short: () => 'OB Hardware Manager not working',
+    topic: () => 'OB Hardware Manager',
+    action: () => 'Start C:\\HardwareManager\\bin\\start.bat on the till (or restart the till) and confirm the printer and scale work.',
+  },
+  'POS / CW': {
+    priority: () => 1,
+    short: () => 'CW Hardware Controller not working',
+    topic: () => 'CW Hardware Controller',
+    action: () => 'Start the CW-HWM shortcut on the till (or restart the till) and confirm the payment terminal and printer work.',
+  },
+  'POS / Startup': {
+    priority: () => 3,
+    short: () => 'Till startup shortcuts missing',
+    topic: () => 'till startup',
+    action: () => 'Put the CW POS, CW-HWM and OB-HWM shortcuts back in the Startup folder so the till comes up by itself after a restart.',
+  },
+  'POS / Chrome': {
+    priority: c => (c.status === 'FAIL' ? 1 : 3),
+    short: c => (c.status === 'FAIL' ? 'Chrome is not installed' : 'Chrome update waiting'),
+    topic: () => 'Chrome',
+    action: c => (c.status === 'FAIL' ? 'Install Chrome and restore the CW POS shortcut.' : 'Close and reopen Chrome outside trading hours so the update applies.'),
+  },
+  'POS / Java': {
+    priority: () => 2,
+    short: () => 'No Java on the till',
+    topic: () => 'Java',
+    action: () => 'Reinstall Java; the OB Hardware Manager cannot start without it.',
+  },
+  'Windows / Time': {
+    priority: () => 2,
+    short: () => 'Clock is not syncing',
+    topic: () => 'time sync',
+    action: () => 'Run APC_Health -Setup -Profile POS on the till (it sets Windows Time to Automatic and resyncs), or start the service by hand.',
+  },
   'Remote / Not': {
     priority: () => 3,
     short: () => 'Remote tool that is not allowed',

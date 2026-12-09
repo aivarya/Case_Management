@@ -502,7 +502,10 @@ export default function PcHealth() {
     tickets: (a, b) => (b.gaps - a.gaps) || (openTickets(b) - openTickets(a)),
   };
   const noDept = active.filter(p => !p.departmentId);
-  const shown = (filter === 'all' ? pcs : filter === 'retired' ? pcs.filter(p => !p.active) : filter === 'nodept' ? noDept : active.filter(attention))
+  // A till runs APC_Health -Profile POS, so its report carries the POS checks.
+  const isPos = p => p.checks.some(c => c.area === 'POS');
+  const tills = active.filter(isPos);
+  const shown = (filter === 'all' ? pcs : filter === 'retired' ? pcs.filter(p => !p.active) : filter === 'nodept' ? noDept : filter === 'pos' ? tills : active.filter(attention))
     .sort((a, b) => sort.key ? (SORTS[sort.key](a, b) * sort.dir || a.name.localeCompare(b.name)) : priority(a, b));
   const SortTh = ({ k, children }) => (
     <th style={{ cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }} title="Click to sort"
@@ -538,7 +541,7 @@ export default function PcHealth() {
         <span style={{ color: COLOR.FAIL, fontWeight: gaps ? 700 : 400 }}>{gaps} gaps</span>
       </div>
       <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
-        {[['attention', 'Needs attention'], ['all', 'All PCs'], ['retired', 'Retired'], ['nodept', `No department (${noDept.length})`], ['excluded', `Exclusions (${exRows.length})`]].map(([k, label]) => (
+        {[['attention', 'Needs attention'], ['all', 'All PCs'], ['pos', `POS tills (${tills.length})`], ['retired', 'Retired'], ['nodept', `No department (${noDept.length})`], ['excluded', `Exclusions (${exRows.length})`]].map(([k, label]) => (
           <button key={k} className={`btn btn-sm ${filter === k ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setFilter(k)}>{label}</button>
         ))}
       </div>
@@ -592,7 +595,7 @@ export default function PcHealth() {
               const top = topPri(p.checks);
               return (
                 <tr key={p.id} style={{ cursor: 'pointer', opacity: p.active ? 1 : 0.5 }} onClick={() => setOpen(p.id)}>
-                  <td><strong>{p.name}</strong><br /><span style={{ fontSize: '0.8rem', color: '#6b7280' }}>{p.serial}</span></td>
+                  <td><strong>{p.name}</strong>{isPos(p) && <span style={{ marginLeft: 6, fontSize: '0.7rem', padding: '1px 6px', borderRadius: 8, background: '#e0e7ff', color: '#3730a3' }}>POS</span>}<br /><span style={{ fontSize: '0.8rem', color: '#6b7280' }}>{p.serial}</span></td>
                   <td>{deptLabel(p.department) || '-'}</td>
                   <td><Badge status={status(p)} /></td>
                   <td>{top < 9 ? <Pri p={top} /> : '-'}</td>
