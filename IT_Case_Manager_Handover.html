@@ -3,1043 +3,690 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IT Case Manager — Project Handover Document</title>
+<title>IT Case Manager: Handover Document (December 2026)</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    font-size: 11pt;
-    line-height: 1.6;
-    color: #1a1a2e;
-    background: #fff;
-  }
-
-  /* Cover Page */
-  .cover {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-    color: white;
-    text-align: center;
-    page-break-after: always;
-    padding: 60px;
-  }
-  .cover-icon { font-size: 72pt; margin-bottom: 24px; }
-  .cover h1 { font-size: 32pt; font-weight: 700; margin-bottom: 12px; letter-spacing: 1px; }
-  .cover h2 { font-size: 16pt; font-weight: 300; color: #a8b2d8; margin-bottom: 40px; }
-  .cover-divider { width: 80px; height: 3px; background: #6c63ff; margin: 24px auto; }
-  .cover-meta { font-size: 11pt; color: #a8b2d8; line-height: 2; }
-  .cover-meta strong { color: white; }
-  .cover-badge {
-    display: inline-block;
-    background: rgba(108, 99, 255, 0.3);
-    border: 1px solid #6c63ff;
-    border-radius: 20px;
-    padding: 6px 20px;
-    font-size: 10pt;
-    margin-top: 32px;
-    color: #c3c9e9;
-  }
-
-  /* Content */
-  .content { max-width: 900px; margin: 0 auto; padding: 40px 60px; }
-
-  /* TOC */
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11pt; line-height: 1.6; color: #1d2a22; background: #F6F4EE; }
+  .cover { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: #0A5C2E; color: #fff; padding: 60px; page-break-after: always; }
+  .cover h1 { font-size: 34pt; font-weight: 700; margin-bottom: 8px; }
+  .cover h2 { font-size: 15pt; font-weight: 300; color: #cfe5d6; margin-bottom: 36px; }
+  .cover .bar { width: 80px; height: 3px; background: #e9c46a; margin: 0 auto 28px; }
+  .cover .meta { color: #cfe5d6; line-height: 2; }
+  .cover .meta strong { color: #fff; }
+  .content { max-width: 960px; margin: 0 auto; padding: 40px 56px; background: #fff; }
   .toc { page-break-after: always; }
-  .toc h2 { font-size: 18pt; color: #0f3460; border-bottom: 3px solid #6c63ff; padding-bottom: 8px; margin-bottom: 24px; }
-  .toc ol { padding-left: 20px; }
-  .toc li { padding: 5px 0; font-size: 11pt; color: #333; }
-  .toc li span { color: #6c63ff; font-weight: 600; margin-right: 8px; }
-  .toc .toc-sub { padding-left: 24px; margin-top: 4px; }
-  .toc .toc-sub li { font-size: 10pt; color: #555; padding: 2px 0; }
-
-  /* Section headers */
-  .section { page-break-inside: avoid; margin-bottom: 36px; }
-  .section-break { page-break-before: always; }
-
-  h2.section-title {
-    font-size: 16pt;
-    color: white;
-    background: linear-gradient(135deg, #1a1a2e, #0f3460);
-    padding: 12px 20px;
-    border-radius: 6px;
-    margin-bottom: 20px;
-    margin-top: 32px;
-  }
-  h2.section-title span {
-    background: #6c63ff;
-    border-radius: 50%;
-    width: 28px;
-    height: 28px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11pt;
-    margin-right: 10px;
-  }
-
-  h3 {
-    font-size: 12pt;
-    color: #0f3460;
-    margin: 20px 0 10px 0;
-    padding-left: 10px;
-    border-left: 4px solid #6c63ff;
-  }
-
-  h4 {
-    font-size: 11pt;
-    color: #333;
-    margin: 14px 0 6px 0;
-    font-weight: 600;
-  }
-
-  p { margin-bottom: 10px; color: #333; }
-
+  .toc ol { padding-left: 22px; columns: 2; column-gap: 40px; }
+  .toc li { padding: 3px 0; }
+  .toc a { color: #0A5C2E; text-decoration: none; }
+  h2 { font-size: 16pt; color: #fff; background: #0A5C2E; padding: 10px 18px; border-radius: 6px; margin: 36px 0 18px; }
+  h2.plain { background: none; color: #0A5C2E; border-bottom: 3px solid #0A5C2E; border-radius: 0; padding: 0 0 6px; }
+  h3 { font-size: 12pt; color: #0A5C2E; margin: 22px 0 8px; padding-left: 10px; border-left: 4px solid #0A5C2E; }
+  p { margin-bottom: 10px; }
   ul, ol { padding-left: 24px; margin-bottom: 12px; }
-  li { margin-bottom: 4px; color: #333; }
-
-  /* Tables */
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 12px 0 20px 0;
-    font-size: 10pt;
-  }
-  thead tr {
-    background: #0f3460;
-    color: white;
-  }
-  thead th {
-    padding: 10px 12px;
-    text-align: left;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-  }
-  tbody tr:nth-child(even) { background: #f4f6fb; }
-  tbody tr:hover { background: #eef0fa; }
-  tbody td {
-    padding: 8px 12px;
-    border-bottom: 1px solid #e0e4ef;
-    color: #333;
-  }
-
-  /* Code blocks */
-  pre {
-    background: #1a1a2e;
-    color: #a8d8ea;
-    padding: 16px 20px;
-    border-radius: 6px;
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 9pt;
-    overflow-x: auto;
-    margin: 12px 0;
-    line-height: 1.5;
-  }
-  code {
-    background: #eef0fa;
-    color: #0f3460;
-    padding: 2px 6px;
-    border-radius: 3px;
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 9.5pt;
-  }
-  pre code { background: none; color: #a8d8ea; padding: 0; }
-
-  /* Info boxes */
-  .info-box {
-    background: #eef7ff;
-    border-left: 4px solid #3a86ff;
-    padding: 12px 16px;
-    border-radius: 0 6px 6px 0;
-    margin: 12px 0;
-    font-size: 10pt;
-    color: #1a3a5c;
-  }
-  .warning-box {
-    background: #fff8ee;
-    border-left: 4px solid #f97316;
-    padding: 12px 16px;
-    border-radius: 0 6px 6px 0;
-    margin: 12px 0;
-    font-size: 10pt;
-    color: #7c3a00;
-  }
-
-  /* Login box */
-  .login-box {
-    background: #1a1a2e;
-    border-radius: 10px;
-    padding: 24px 32px;
-    color: white;
-    max-width: 360px;
-    margin: 16px 0;
-  }
-  .login-box .field { margin-bottom: 14px; }
-  .login-box .label { font-size: 9pt; color: #a8b2d8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
-  .login-box .value { font-size: 12pt; font-weight: 600; color: #6c63ff; }
-
-  /* Architecture diagram */
-  .arch-box {
-    background: #f8f9ff;
-    border: 2px solid #e0e4ef;
-    border-radius: 8px;
-    padding: 20px;
-    margin: 12px 0;
-    font-family: 'Consolas', monospace;
-    font-size: 9.5pt;
-    color: #1a1a2e;
-    line-height: 1.8;
-  }
-
-  /* Print */
-  @media print {
-    body { font-size: 10pt; }
-    .cover { height: 100vh; }
-    .no-print { display: none; }
-    h2.section-title { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    thead tr { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    pre { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .login-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  }
-
-  /* Print button */
-  .print-btn {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    background: #6c63ff;
-    color: white;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 6px;
-    font-size: 11pt;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(108,99,255,0.4);
-    z-index: 1000;
-  }
-  .print-btn:hover { background: #5a52d5; }
-
-  hr { border: none; border-top: 1px solid #e0e4ef; margin: 24px 0; }
+  li { margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 20px; font-size: 10pt; }
+  th { background: #0A5C2E; color: #fff; text-align: left; padding: 8px 10px; font-weight: 600; }
+  td { padding: 7px 10px; border-bottom: 1px solid #e3e0d6; vertical-align: top; }
+  tr:nth-child(even) td { background: #faf9f5; }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; background: #eef3ef; padding: 1px 5px; border-radius: 3px; }
+  pre { font-family: Consolas, monospace; font-size: 9.5pt; background: #1d2a22; color: #e6efe8; padding: 14px 16px; border-radius: 6px; margin: 10px 0 18px; overflow-x: auto; white-space: pre; }
+  .note { background: #fff8e6; border-left: 4px solid #e9c46a; padding: 10px 14px; margin: 12px 0 18px; border-radius: 4px; }
+  .ok { background: #eaf5ee; border-left: 4px solid #0A5C2E; padding: 10px 14px; margin: 12px 0 18px; border-radius: 4px; }
+  .tag { display: inline-block; font-size: 8.5pt; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: #eaf5ee; color: #0A5C2E; }
+  .tag.adm { background: #e9e6dc; color: #4a4a3a; }
+  .muted { color: #6b746e; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .diagram { width: 100%; height: auto; margin: 8px 0 4px; border: 1px solid #e3e0d6; border-radius: 6px; background: #fff; }
+  .figcap { font-size: 9.5pt; color: #6b746e; margin-bottom: 20px; }
+  .stack .layer { display: flex; border: 1px solid #e3e0d6; border-radius: 6px; margin-bottom: 6px; overflow: hidden; }
+  .stack .name { flex: 0 0 120px; background: #0A5C2E; color: #fff; font-weight: 600; padding: 8px 12px; display: flex; align-items: center; }
+  .stack .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: #faf9f5; flex: 1; }
+  .chip { background: #fff; border: 1px solid #0A5C2E; color: #0A5C2E; border-radius: 12px; padding: 1px 10px; font-size: 9.5pt; }
+  .flow { display: flex; align-items: stretch; margin: 10px 0 4px; }
+  .flow .step { flex: 1; border: 1px solid #0A5C2E; border-radius: 6px; padding: 8px 10px; background: #fff; font-size: 9.5pt; line-height: 1.4; }
+  .flow .step strong { color: #0A5C2E; }
+  .flow .arrow { flex: 0 0 26px; display: flex; align-items: center; justify-content: center; color: #0A5C2E; font-size: 15pt; }
+  @media print { .diagram, .stack, .flow { page-break-inside: avoid; } }
+  @media print { body { background: #fff; } .content { padding: 0 20px; } h2 { page-break-after: avoid; } table, pre, .note { page-break-inside: avoid; } }
 </style>
 </head>
 <body>
 
-<button class="print-btn no-print" onclick="window.print()">Save as PDF</button>
-
-<!-- COVER PAGE -->
 <div class="cover">
-  <div class="cover-icon">🎫</div>
   <h1>IT Case Manager</h1>
-  <h2>Project Handover Document</h2>
-  <div class="cover-divider"></div>
-  <div class="cover-meta">
-    <div><strong>Project:</strong> Internal IT Case Management System</div>
-    <div><strong>Repository:</strong> github.com/aivarya/Case_Management</div>
-    <div><strong>Version:</strong> 1.2</div>
-    <div><strong>Date:</strong> April 2026</div>
-    <div><strong>Prepared by:</strong> Sreyas Sambhu</div>
+  <h2>Handover Document, revised</h2>
+  <div class="bar"></div>
+  <div class="meta">
+    <strong>Live site:</strong> https://cms.organic-erp.com<br>
+    <strong>Version:</strong> commit 3d9721f (live and GitHub <code style="background:none;color:#fff">main</code>)<br>
+    <strong>Updated:</strong> 9 December 2026<br>
+    <strong>Replaces:</strong> handover of 2 October 2026 (v1.2)
   </div>
-  <div class="cover-badge">Confidential — Internal Use Only</div>
 </div>
 
-<!-- CONTENT -->
 <div class="content">
 
-  <!-- TABLE OF CONTENTS -->
-  <div class="toc">
-    <h2>Table of Contents</h2>
-    <ol>
-      <li><span>1.</span> Project Overview</li>
-      <li><span>2.</span> Technology Stack
-        <ul class="toc-sub">
-          <li>Frontend, Backend, Infrastructure</li>
-        </ul>
-      </li>
-      <li><span>3.</span> Project Structure</li>
-      <li><span>4.</span> Database Schema
-        <ul class="toc-sub">
-          <li>User, Ticket, Comment, ActivityLog</li>
-        </ul>
-      </li>
-      <li><span>5.</span> Backend API Reference
-        <ul class="toc-sub">
-          <li>Authentication, Tickets, Users</li>
-        </ul>
-      </li>
-      <li><span>6.</span> Frontend Pages &amp; Components
-        <ul class="toc-sub">
-          <li>Login, Dashboard, Kanban, Calendar, List View, Admin Panel</li>
-          <li>Navbar, TicketCard, TicketModal, CommentThread, SmartTextarea</li>
-        </ul>
-      </li>
-      <li><span>7.</span> Authentication &amp; Authorization</li>
-      <li><span>8.</span> Key Features</li>
-      <li><span>9.</span> Business Logic</li>
-      <li><span>10.</span> Docker &amp; Deployment</li>
-      <li><span>11.</span> Environment Variables</li>
-      <li><span>12.</span> Running the App</li>
-      <li><span>13.</span> Default Login Credentials</li>
-      <li><span>14.</span> Recent Updates — v1.1
-        <ul class="toc-sub">
-          <li>Gemma AI Writing Assistance, Dashboard Analytics Enhancements</li>
-        </ul>
-      </li>
-      <li><span>15.</span> Recent Updates — v1.2
-        <ul class="toc-sub">
-          <li>Invoice Tracker, Supplier Master, Multi-Currency (AED / USD)</li>
-        </ul>
-      </li>
-    </ol>
-  </div>
+<div class="toc">
+  <h2 class="plain">Contents</h2>
+  <ol>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#people">Roles and team</a></li>
+    <li><a href="#menu">Menu and pages</a></li>
+    <li><a href="#tickets">Tickets</a></li>
+    <li><a href="#assign">Who gets a ticket</a></li>
+    <li><a href="#depts">Departments and sections</a></li>
+    <li><a href="#rotation">Department rotation</a></li>
+    <li><a href="#portal">Department portal</a></li>
+    <li><a href="#pchealth">PC Health</a></li>
+    <li><a href="#other">Other modules</a></li>
+    <li><a href="#admin">Admin Panel</a></li>
+    <li><a href="#arch">Architecture and stack</a></li>
+    <li><a href="#data">Data model</a></li>
+    <li><a href="#api">API reference</a></li>
+    <li><a href="#code">Code layout</a></li>
+    <li><a href="#env">Configuration</a></li>
+    <li><a href="#staging">Staging</a></li>
+    <li><a href="#deploy">Deploying to live</a></li>
+    <li><a href="#history">Release history</a></li>
+    <li><a href="#open">Open items</a></li>
+  </ol>
+</div>
 
-  <!-- SECTION 1 -->
-  <div class="section section-break">
-    <h2 class="section-title"><span>1</span> Project Overview</h2>
-    <p>The IT Case Manager is a full-stack web application built for internal IT departments to systematically manage support cases and tasks. It is designed to replace informal tracking methods (email, spreadsheets) with a structured, role-based ticketing system similar to Jira or Monday.com.</p>
-    <h3>What It Does</h3>
-    <ul>
-      <li>Create, assign, and track IT support cases (tickets) with priority levels and due dates</li>
-      <li>Visualise the team's workload across multiple views: Kanban, Calendar, and List</li>
-      <li>Enforce resolution documentation before a ticket can be closed</li>
-      <li>Manage team members and control access through role-based permissions</li>
-      <li>Export ticket reports to CSV and Excel for management reporting</li>
-      <li>Track all activity, status changes, and comments per ticket</li>
-    </ul>
-  </div>
+<!-- 1 -->
+<h2 id="overview">1. Overview</h2>
+<p>IT Case Manager is the OFC IT team's ticket system. The IT team logs, assigns and closes support work in it. Departments and outlets raise their own tickets through a portal, and office PCs report their health to it every day.</p>
+<p>Since the October handover the system has grown from a ticket board into the team's main operations tool. The main additions are:</p>
+<ul>
+  <li>a department portal, with the End users page for departments, logins and contacts;</li>
+  <li>a timer, My day, the Time report and Recurring checks;</li>
+  <li>IT Section (ERP, E-Com, Infra, Retail, Endpoint Support) on tickets;</li>
+  <li>PC Health, with daily reports from each PC, exclusions and one-click tickets;</li>
+  <li>main departments with a separate Section master;</li>
+  <li>a rotation of departments between Visakh and Naseef, which assigns new tickets automatically;</li>
+  <li>user editing in the Admin Panel, and a grouped menu.</li>
+</ul>
 
-  <!-- SECTION 2 -->
-  <div class="section">
-    <h2 class="section-title"><span>2</span> Technology Stack</h2>
-    <h3>Frontend</h3>
-    <table>
-      <thead><tr><th>Package</th><th>Version</th><th>Purpose</th></tr></thead>
-      <tbody>
-        <tr><td>React</td><td>18.3.1</td><td>UI framework</td></tr>
-        <tr><td>Vite</td><td>5.3.1</td><td>Build tool and development server</td></tr>
-        <tr><td>React Router DOM</td><td>6.24.0</td><td>Client-side page routing</td></tr>
-        <tr><td>@hello-pangea/dnd</td><td>16.6.0</td><td>Drag-and-drop for the Kanban board</td></tr>
-        <tr><td>react-big-calendar</td><td>1.13.1</td><td>Calendar view</td></tr>
-        <tr><td>date-fns</td><td>3.6.0</td><td>Date formatting utilities</td></tr>
-      </tbody>
-    </table>
-    <h3>Backend</h3>
-    <table>
-      <thead><tr><th>Package</th><th>Version</th><th>Purpose</th></tr></thead>
-      <tbody>
-        <tr><td>Node.js</td><td>18+</td><td>JavaScript runtime</td></tr>
-        <tr><td>Express</td><td>4.19.2</td><td>Web server framework</td></tr>
-        <tr><td>Prisma</td><td>5.14.0</td><td>ORM / database client</td></tr>
-        <tr><td>PostgreSQL</td><td>16</td><td>Relational database</td></tr>
-        <tr><td>bcryptjs</td><td>2.4.3</td><td>Password hashing</td></tr>
-        <tr><td>express-session</td><td>1.18.0</td><td>Session-based authentication</td></tr>
-        <tr><td>CORS</td><td>2.8.5</td><td>Cross-origin request handling</td></tr>
-        <tr><td>@google/generative-ai</td><td>0.21.0</td><td>Google AI Studio SDK for Gemma AI writing assistance</td></tr>
-      </tbody>
-    </table>
-    <h3>Infrastructure</h3>
-    <table>
-      <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
-      <tbody>
-        <tr><td>Docker</td><td>Containerises all services</td></tr>
-        <tr><td>Docker Compose</td><td>Orchestrates multi-container setup</td></tr>
-        <tr><td>Nginx</td><td>Serves the frontend and proxies API requests to backend</td></tr>
-        <tr><td>GitHub</td><td>Source code repository (github.com/aivarya/Case_Management)</td></tr>
-      </tbody>
-    </table>
-  </div>
+<!-- 2 -->
+<h2 id="people">2. Roles and team</h2>
+<table>
+  <tr><th>Role</th><th>Who</th><th>What they can do</th></tr>
+  <tr><td><span class="tag adm">ADMIN</span></td><td>Sreyas</td><td>Everything, including PC Health, Recurring checks, Time report, Invoices, CW Compass, the Admin Panel and the rotation.</td></tr>
+  <tr><td><span class="tag">AGENT</span></td><td>Naseef, Visakh, Thahir, Santhosh (and a "Test" account)</td><td>Work tickets: Dashboard, My day, Kanban, List, Calendar, End users. Agents can see the rotation but cannot change it.</td></tr>
+  <tr><td><span class="tag">PORTAL</span></td><td>One shared login per department or outlet</td><td>Raise tickets for their own department, read their department's tickets and comment. Portal logins are blocked from every staff page and API.</td></tr>
+</table>
+<p>Staff log in with their email address. Portal logins use a username, for example <code>szr</code>, on the same login page, and are sent straight to <code>/portal</code>.</p>
 
-  <!-- SECTION 3 -->
-  <div class="section section-break">
-    <h2 class="section-title"><span>3</span> Project Structure</h2>
-    <pre>case-management-app/
-├── docker-compose.yml          # Orchestrates all 3 containers
-├── .gitignore
-├── .env.example
-├── README.md
-├── DOCUMENTATION.md
-│
-├── backend/
-│   ├── server.js               # Express app entry point
-│   ├── seed.js                 # Creates default admin user
-│   ├── package.json
-│   ├── Dockerfile
-│   ├── .env                    # NOT in git — must be created manually
-│   ├── middleware/
-│   │   └── auth.js             # requireAuth / requireAdmin middleware
-│   ├── routes/
-│   │   ├── auth.js             # Login, logout, me, change password
-│   │   ├── tickets.js          # Ticket CRUD operations
-│   │   ├── users.js            # User management (admin)
-│   │   ├── comments.js         # Ticket comments
-│   │   ├── ai.js               # AI writing assistance (Gemma via Google AI Studio)
-│   │   ├── suppliers.js        # Supplier master CRUD (admin only)
-│   │   └── invoices.js         # Invoice tracking CRUD (admin only)
-│   └── prisma/
-│       ├── schema.prisma       # Database models definition
-│       └── migrations/         # SQL migration history
-│           ├── 20260326144026_init/
-│           ├── 20260326150713_add_disabled_field/
-│           ├── 20260326155902_add_requestory_resolution/
-│           ├── 20260407000001_add_suppliers_invoices/
-│           └── 20260407000002_add_invoice_currency/
-│
-└── frontend/
-    ├── package.json
-    ├── vite.config.js
-    ├── Dockerfile
-    ├── nginx.conf              # Nginx config and API proxy rules
-    └── src/
-        ├── App.jsx             # Router + AuthContext
-        ├── api.js              # Centralised API client
-        ├── pages/
-        │   ├── Login.jsx
-        │   ├── Dashboard.jsx
-        │   ├── KanbanBoard.jsx
-        │   ├── CalendarView.jsx
-        │   ├── ListView.jsx
-        │   ├── AdminPanel.jsx
-        │   ├── InvoicePage.jsx         # Invoice Tracker + Supplier Master (Admin only)
-        │   └── CreateTicketForm.jsx
-        ├── components/
-        │   ├── Navbar.jsx
-        │   ├── TicketCard.jsx
-        │   ├── TicketModal.jsx
-        │   ├── CommentThread.jsx
-        │   └── SmartTextarea.jsx       # AI-powered textarea with ✨ Improve button
-        └── styles/
-            └── global.css      # Dark theme global styles</pre>
-  </div>
+<!-- 3 -->
+<h2 id="menu">3. Menu and pages</h2>
+<p>The menu is grouped, with a thin divider between groups. Agents see only the links they can use, and empty groups are hidden.</p>
+<table>
+  <tr><th>Group</th><th>Page</th><th>Who</th><th>Purpose</th></tr>
+  <tr><td rowspan="5">Ticket work</td><td>Dashboard</td><td>All staff</td><td>Open, overdue and resolved counts, tickets by priority, open tickets by department (green within due date, red overdue), opened vs resolved for 7 days. Agents also see the departments they own in the current rotation.</td></tr>
+  <tr><td>My day</td><td>All staff</td><td>The agent's own open work and time logged today.</td></tr>
+  <tr><td>Kanban</td><td>All staff</td><td>Unassigned, To do, In progress, In review, Done. Drag to change status.</td></tr>
+  <tr><td>List</td><td>All staff</td><td>Tabs (including Unassigned), filters, search, bulk assign, bulk status, Excel export.</td></tr>
+  <tr><td>Calendar</td><td>All staff</td><td>Tickets by due date.</td></tr>
+  <tr><td rowspan="3">IT monitoring</td><td>PC Health</td><td>Admin</td><td>Daily PC reports, exclusions, raising PC tickets. See section 9.</td></tr>
+  <tr><td>Recurring checks</td><td>Admin</td><td>Scheduled checks that raise tickets on their own (channel "Scheduled").</td></tr>
+  <tr><td>Time</td><td>Admin</td><td>Time worked per ticket and per agent.</td></tr>
+  <tr><td rowspan="3">Records</td><td>End users</td><td>All staff</td><td>Departments, their sections, portal logins, contacts, and the Section master.</td></tr>
+  <tr><td>Invoices</td><td>Admin</td><td>Supplier invoices and the supplier master.</td></tr>
+  <tr><td>CW Compass</td><td>Admin</td><td>Read-only copy of the vendor ticket portal, synced every 3 hours.</td></tr>
+  <tr><td>Admin</td><td>Admin Panel</td><td>Admin</td><td>Team members (add, edit, reset password, disable, delete) and the department rotation.</td></tr>
+</table>
 
-  <!-- SECTION 4 -->
-  <div class="section">
-    <h2 class="section-title"><span>4</span> Database Schema</h2>
-    <h3>User</h3>
-    <table>
-      <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
-      <tbody>
-        <tr><td>id</td><td>Int</td><td>Auto-increment primary key</td></tr>
-        <tr><td>email</td><td>String</td><td>Unique — used for login</td></tr>
-        <tr><td>name</td><td>String</td><td>Display name</td></tr>
-        <tr><td>passwordHash</td><td>String</td><td>bcrypt hashed password</td></tr>
-        <tr><td>role</td><td>Enum</td><td>ADMIN or AGENT</td></tr>
-        <tr><td>disabled</td><td>Boolean</td><td>Default false — blocks login when true</td></tr>
-        <tr><td>createdAt</td><td>DateTime</td><td>Auto-set on creation</td></tr>
-      </tbody>
-    </table>
-    <h3>Ticket</h3>
-    <table>
-      <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
-      <tbody>
-        <tr><td>id</td><td>Int</td><td>Auto-increment — used as Ticket ID</td></tr>
-        <tr><td>title</td><td>String</td><td>Required</td></tr>
-        <tr><td>description</td><td>String</td><td>Optional</td></tr>
-        <tr><td>requestor</td><td>String</td><td>Who raised the request</td></tr>
-        <tr><td>priority</td><td>Enum</td><td>LOW, MEDIUM, HIGH, CRITICAL</td></tr>
-        <tr><td>status</td><td>Enum</td><td>TODO, IN_PROGRESS, IN_REVIEW, DONE</td></tr>
-        <tr><td>resolution</td><td>String</td><td>Required when status = DONE</td></tr>
-        <tr><td>dueDate</td><td>DateTime</td><td>Optional</td></tr>
-        <tr><td>createdAt</td><td>DateTime</td><td>System-generated on creation</td></tr>
-        <tr><td>updatedAt</td><td>DateTime</td><td>Auto-updated on every save</td></tr>
-        <tr><td>createdById</td><td>Int</td><td>FK → User</td></tr>
-        <tr><td>assignedToId</td><td>Int</td><td>FK → User (nullable — can be unassigned)</td></tr>
-      </tbody>
-    </table>
-    <h3>Comment</h3>
-    <table>
-      <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
-      <tbody>
-        <tr><td>id</td><td>Int</td><td>Auto-increment primary key</td></tr>
-        <tr><td>body</td><td>String</td><td>Comment text</td></tr>
-        <tr><td>createdAt</td><td>DateTime</td><td>Auto-set</td></tr>
-        <tr><td>ticketId</td><td>Int</td><td>FK → Ticket (cascade delete)</td></tr>
-        <tr><td>authorId</td><td>Int</td><td>FK → User</td></tr>
-      </tbody>
-    </table>
-    <h3>ActivityLog</h3>
-    <table>
-      <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
-      <tbody>
-        <tr><td>id</td><td>Int</td><td>Auto-increment primary key</td></tr>
-        <tr><td>action</td><td>String</td><td>e.g. "Status changed from TODO to DONE"</td></tr>
-        <tr><td>createdAt</td><td>DateTime</td><td>Auto-set</td></tr>
-        <tr><td>ticketId</td><td>Int</td><td>FK → Ticket (cascade delete)</td></tr>
-        <tr><td>performedById</td><td>Int</td><td>FK → User</td></tr>
-      </tbody>
-    </table>
-    <h3>Supplier</h3>
-    <table>
-      <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
-      <tbody>
-        <tr><td>id</td><td>Int</td><td>Auto-increment primary key</td></tr>
-        <tr><td>name</td><td>String</td><td>Supplier / vendor name</td></tr>
-        <tr><td>address</td><td>String</td><td>Full postal address</td></tr>
-        <tr><td>paymentTerms</td><td>String</td><td>e.g. "Net 30", "Immediate"</td></tr>
-        <tr><td>createdAt</td><td>DateTime</td><td>Auto-set on creation</td></tr>
-      </tbody>
-    </table>
-    <h3>Invoice</h3>
-    <table>
-      <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
-      <tbody>
-        <tr><td>id</td><td>Int</td><td>Auto-increment primary key</td></tr>
-        <tr><td>invoiceNumber</td><td>String</td><td>Supplier's invoice reference number</td></tr>
-        <tr><td>invoiceDate</td><td>DateTime</td><td>Date on the invoice</td></tr>
-        <tr><td>submittedToAccountsDate</td><td>DateTime?</td><td>Optional — date invoice was handed to accounts</td></tr>
-        <tr><td>description</td><td>String</td><td>Description of goods or services</td></tr>
-        <tr><td>amount</td><td>Float</td><td>Invoice amount in the selected currency</td></tr>
-        <tr><td>currency</td><td>String</td><td>AED or USD — default AED</td></tr>
-        <tr><td>status</td><td>Enum</td><td>PENDING, SUBMITTED, APPROVED, PAID, REJECTED</td></tr>
-        <tr><td>remarksFromAccounts</td><td>String?</td><td>Optional notes from the accounts team</td></tr>
-        <tr><td>createdAt</td><td>DateTime</td><td>Auto-set on creation</td></tr>
-        <tr><td>updatedAt</td><td>DateTime</td><td>Auto-updated on every save</td></tr>
-        <tr><td>supplierId</td><td>Int</td><td>FK → Supplier</td></tr>
-      </tbody>
-    </table>
-  </div>
+<!-- 4 -->
+<h2 id="tickets">4. Tickets</h2>
+<h3>Fields</h3>
+<table>
+  <tr><th>Field</th><th>Meaning</th></tr>
+  <tr><td>Department</td><td>Who raised the issue. Main departments only (18). See section 6.</td></tr>
+  <tr><td>Dept section</td><td>Optional. Only the sections allowed for the chosen department are offered. Shown as "SZR / Pizza".</td></tr>
+  <tr><td>IT Section</td><td>Which IT team owns the work: ERP, E-Com, Infra, Retail, or Endpoint Support for PC Health tickets.</td></tr>
+  <tr><td>Reported by</td><td>A contact of the department, with call and email buttons.</td></tr>
+  <tr><td>Channel</td><td>Call, Walk-in, WhatsApp, Email, Self, Portal, Scheduled, PC Health. Agents cannot pick Portal, Scheduled or PC Health; the system sets those.</td></tr>
+  <tr><td>Status / Priority</td><td>To do, In progress, In review, Done / Low, Medium, High, Critical.</td></tr>
+  <tr><td>Due date</td><td>Changing a due date asks for a reason, except the first due date on a portal ticket and the automatic PC Health due date.</td></tr>
+  <tr><td>Resolution</td><td>Required to close a ticket, with a minimum length. Shown to the department as "What IT did".</td></tr>
+  <tr><td>Timer, comments, activity</td><td>Time tracking, a comment thread, and a full activity log of every change.</td></tr>
+</table>
 
-  <!-- SECTION 5 -->
-  <div class="section section-break">
-    <h2 class="section-title"><span>5</span> Backend API Reference</h2>
-    <h3>Authentication — /api/auth</h3>
-    <table>
-      <thead><tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td>POST</td><td>/login</td><td>Public</td><td>Login with email + password</td></tr>
-        <tr><td>POST</td><td>/logout</td><td>Auth</td><td>Destroy session and log out</td></tr>
-        <tr><td>GET</td><td>/me</td><td>Auth</td><td>Get current authenticated user</td></tr>
-        <tr><td>PATCH</td><td>/password</td><td>Auth</td><td>Change own password (requires current password)</td></tr>
-      </tbody>
-    </table>
-    <h3>Tickets — /api/tickets</h3>
-    <table>
-      <thead><tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td>GET</td><td>/</td><td>Auth</td><td>List tickets — Admins see all, Agents see assigned only</td></tr>
-        <tr><td>POST</td><td>/</td><td>Auth</td><td>Create a new ticket</td></tr>
-        <tr><td>GET</td><td>/:id</td><td>Auth</td><td>Get ticket detail with comments and activity log</td></tr>
-        <tr><td>PATCH</td><td>/:id</td><td>Auth</td><td>Update ticket fields</td></tr>
-        <tr><td>DELETE</td><td>/:id</td><td>Admin</td><td>Delete a ticket</td></tr>
-        <tr><td>POST</td><td>/:id/comments</td><td>Auth</td><td>Add a comment to a ticket</td></tr>
-      </tbody>
-    </table>
-    <h3>Users — /api/users</h3>
-    <table>
-      <thead><tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td>GET</td><td>/</td><td>Auth</td><td>List users — Admins: full details; Agents: name/email only</td></tr>
-        <tr><td>POST</td><td>/</td><td>Admin</td><td>Create a new user</td></tr>
-        <tr><td>PATCH</td><td>/:id/disable</td><td>Admin</td><td>Toggle user disabled status</td></tr>
-        <tr><td>DELETE</td><td>/:id</td><td>Admin</td><td>Delete user with cascading data cleanup</td></tr>
-      </tbody>
-    </table>
-    <h3>AI Writing Assistance — /api/ai</h3>
-    <table>
-      <thead><tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td>POST</td><td>/correct</td><td>Auth</td><td>Improve text using Gemma AI — returns corrected text preserving technical terms</td></tr>
-      </tbody>
-    </table>
-    <h4>Request / Response</h4>
-    <pre>POST /api/ai/correct
-Body:    { "text": "need to chek the sever logs for erors" }
-Returns: { "corrected": "Need to check the server logs for errors." }</pre>
-    <div class="info-box">The model used is <strong>gemma-3-12b-it</strong> via Google AI Studio (free tier: 14,400 requests/day). Requires <code>GOOGLE_AI_API_KEY</code> in <code>backend/.env</code>.</div>
-    <h3>Suppliers — /api/suppliers</h3>
-    <table>
-      <thead><tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td>GET</td><td>/</td><td>Admin</td><td>List all suppliers ordered by name</td></tr>
-        <tr><td>POST</td><td>/</td><td>Admin</td><td>Create a new supplier (name, address, paymentTerms required)</td></tr>
-        <tr><td>PATCH</td><td>/:id</td><td>Admin</td><td>Update supplier details</td></tr>
-        <tr><td>DELETE</td><td>/:id</td><td>Admin</td><td>Delete supplier — blocked if any invoices are linked</td></tr>
-      </tbody>
-    </table>
-    <h3>Invoices — /api/invoices</h3>
-    <table>
-      <thead><tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td>GET</td><td>/</td><td>Admin</td><td>List all invoices (newest first) with supplier info included</td></tr>
-        <tr><td>POST</td><td>/</td><td>Admin</td><td>Create a new invoice entry</td></tr>
-        <tr><td>PATCH</td><td>/:id</td><td>Admin</td><td>Update invoice fields (partial update supported)</td></tr>
-        <tr><td>DELETE</td><td>/:id</td><td>Admin</td><td>Delete an invoice record</td></tr>
-      </tbody>
-    </table>
-  </div>
+<h3>Rules</h3>
+<ul>
+  <li><strong>IT Section from the assignee.</strong> Each agent has a home section. Naseef (Infra) and Visakh (Retail) are fixed, so the field is greyed out and the server enforces it. Thahir (E-Com) and Santhosh (ERP) are defaults that can be changed. PC Health tickets stay in Endpoint Support whoever they are assigned to. The rule lives in <code>backend/lib/sections.js</code>.</li>
+  <li><strong>Dept section follows the department.</strong> If a ticket moves to a department that does not use its section, the section is cleared. If the new department also uses it (for example Pizza between two stores), it is kept.</li>
+  <li><strong>Every change is logged</strong> in the activity history, including section changes and automatic assignment.</li>
+  <li><strong>Unassigned</strong> means any To do ticket with no owner.</li>
+  <li><strong>Disabled users</strong> are hidden from the assignee filters and from bulk assign.</li>
+</ul>
 
-  <!-- SECTION 6 -->
-  <div class="section">
-    <h2 class="section-title"><span>6</span> Frontend Pages &amp; Components</h2>
-    <h3>Pages</h3>
-    <h4>Login</h4>
-    <ul>
-      <li>Email and password form with error handling</li>
-      <li>Redirects to Dashboard on successful login</li>
-    </ul>
-    <h4>Dashboard</h4>
-    <ul>
-      <li>Row 1 — KPI summary cards: Open Tickets, Overdue Tickets, Resolved, Critical Open</li>
-      <li>Row 2 — Recently Updated ticket list + Tickets by Priority donut chart and 7-day ticket trend line chart</li>
-      <li>Row 3 — Performance KPIs (all users): Weekly Opened, Weekly Resolved, Monthly Opened, Monthly Resolution Rate %</li>
-      <li>Row 4 — Admin only: Agent Performance bar chart, Weekly Trend line chart (last 4 weeks), Monthly Trend bar chart (last 6 months)</li>
-      <li>New Ticket quick-create button</li>
-    </ul>
-    <h4>Kanban Board</h4>
-    <ul>
-      <li>Four columns: To Do, In Progress, In Review, Done</li>
-      <li>Drag-and-drop tickets between columns</li>
-      <li>Ticket count badges per column</li>
-      <li>Click any ticket to open the full detail modal</li>
-    </ul>
-    <h4>Calendar View</h4>
-    <ul>
-      <li>Monthly calendar showing tickets on their due dates</li>
-      <li>Colour-coded by priority: Green (Low), Blue (Medium), Orange (High), Red (Critical)</li>
-      <li>Supports Month, Week, and Agenda views</li>
-    </ul>
-    <h4>List View</h4>
-    <ul>
-      <li>Sortable table: ID, Title, Requestor, Priority, Status, Assigned To, Created, Due Date, Resolution</li>
-      <li>Search filter across title, requestor, and assignee</li>
-      <li>Filter by Status and Priority</li>
-      <li>Export filtered list to CSV or Excel</li>
-      <li>Overdue tickets highlighted in red</li>
-    </ul>
-    <h4>Admin Panel</h4>
-    <ul>
-      <li>Team members table with Name, Email, Role, Status, Joined date</li>
-      <li>Enable/Disable and Delete actions per user</li>
-      <li>Disabled users shown dimmed with a Disabled badge (not hidden)</li>
-      <li>Add Team Member form with name, email, temporary password, and role</li>
-    </ul>
-    <h4>Invoice Tracker <span style="font-size:0.8rem;font-weight:400;color:#888;">(Admin only — /invoices)</span></h4>
-    <ul>
-      <li>Two-tab layout: <strong>Outstanding Invoices</strong> and <strong>Supplier Master</strong></li>
-      <li><strong>Outstanding Invoices tab:</strong>
-        <ul>
-          <li>Filter by Supplier and by Status</li>
-          <li>Outstanding total bar showing combined AED value (excludes Paid and Rejected)</li>
-          <li>USD invoices automatically converted to AED at the fixed peg rate (1 USD = 3.6725 AED) with conversion note shown</li>
-          <li>Invoice table: #, Supplier, Invoice No., Invoice Date, Submitted to Accounts Date, Description, Amount (with currency), Status badge, Remarks from Accounts, Edit/Delete actions</li>
-          <li>USD rows show the AED equivalent below the original amount</li>
-          <li>New Invoice button opens a modal form</li>
-        </ul>
-      </li>
-      <li><strong>Invoice Entry Form (modal):</strong> Supplier (dropdown), Invoice Number, Invoice Date, Submitted to Accounts Date, Amount with AED/USD currency selector, Invoice Description, Status, Remarks from Accounts</li>
-      <li>Live AED conversion preview shown when USD is selected and amount is entered</li>
-      <li><strong>Supplier Master tab:</strong> supplier list table + inline add/edit form with Name, Address, Payment Terms</li>
-      <li>Supplier deletion blocked if any invoices are linked to that supplier</li>
-    </ul>
-    <h3>Components</h3>
-    <h4>Navbar</h4>
-    <ul>
-      <li>Navigation links: Dashboard, Kanban, Calendar, List, Invoices (Admin only), Admin (Admin only)</li>
-      <li>Displays logged-in user name and role badge</li>
-      <li>Change Password button (available to all users)</li>
-      <li>Logout button</li>
-    </ul>
-    <h4>TicketModal</h4>
-    <ul>
-      <li>Full ticket editor: Title, Requestor, Description, Priority, Status, Assigned To, Due Date</li>
-      <li>Resolution field appears and is required when Status = DONE</li>
-      <li>Ticket ID and Creation Date shown as read-only system fields</li>
-      <li>Disabled users excluded from the Assigned To dropdown</li>
-      <li>Automatically closes after successful save or delete</li>
-    </ul>
-    <h4>CommentThread</h4>
-    <ul>
-      <li>Displays all comments with author and timestamp</li>
-      <li>Activity log showing all status change history</li>
-      <li>Comment textarea uses SmartTextarea — AI improve button available</li>
-    </ul>
-    <h4>SmartTextarea</h4>
-    <ul>
-      <li>Reusable textarea component with an integrated <strong>✨ Improve</strong> button</li>
-      <li>On click: sends the current text to <code>POST /api/ai/correct</code> via Google AI Studio (Gemma)</li>
-      <li>Displays a suggestion panel with <strong>Accept</strong> and <strong>Discard</strong> options</li>
-      <li>Shows <em>"No changes suggested"</em> if the AI finds nothing to improve</li>
-      <li>Shows a red error hint if the AI service is unavailable</li>
-      <li>Used in: Description (Create Ticket &amp; Edit Ticket), Resolution, Due Date Change Reason, Comment</li>
-    </ul>
-  </div>
+<!-- 5 -->
+<h2 id="assign">5. Who gets a ticket</h2>
+<p>When a ticket is created, the assignee is decided in this order:</p>
+<ol>
+  <li><strong>Someone picked an assignee.</strong> That choice is kept.</li>
+  <li><strong>The ticket has a department and its IT Section is not ERP or E-Com.</strong> It goes to the owner of that department in the active rotation plan. The activity log records, for example, "Auto-assigned to Visakh (Rotation Plan A: Purchase)".</li>
+  <li><strong>Otherwise</strong> it stays Unassigned for an admin or agent to pick up with Assign to me or Assign to.</li>
+</ol>
+<p>This applies to all three ways a ticket is created: the staff form, the department portal and PC Health. Only new tickets are affected. Open tickets never move when the rotation switches.</p>
+<p><strong>PC Health due date:</strong> when a PC Health ticket gets an assignee, at creation or later, it gets a due date 24 hours later if it had none. Reassigning keeps the date. Other ticket types are not affected.</p>
 
-  <!-- SECTION 7 -->
-  <div class="section section-break">
-    <h2 class="section-title"><span>7</span> Authentication &amp; Authorization</h2>
-    <h3>How It Works</h3>
+<!-- 6 -->
+<h2 id="depts">6. Departments and sections</h2>
+<p>Departments are main departments only. Sub-departments were turned into sections on 7 Dec 2026. A section can belong to many departments (the seven stores share the same six). Both masters are edited on the End users page.</p>
+<table>
+  <tr><th>Code</th><th>Department</th><th>Sections</th></tr>
+  <tr><td>M01</td><td>Administration</td><td>Reception</td></tr>
+  <tr><td>M02</td><td>Al Barsha</td><td rowspan="1">Store sections*</td></tr>
+  <tr><td>M03</td><td>City Land</td><td>Store sections*</td></tr>
+  <tr><td>M04</td><td>Finance</td><td>Accounts, Inventory</td></tr>
+  <tr><td>M05</td><td>Golden Mile</td><td>Store sections*</td></tr>
+  <tr><td>M06</td><td>Greens</td><td>Store sections*</td></tr>
+  <tr><td>M07</td><td>HR</td><td>Payroll</td></tr>
+  <tr><td>M08</td><td>Information Technology</td><td>Ecommerce, ERP, Infra, Retail</td></tr>
+  <tr><td>M09</td><td>Marketing</td><td>Customer Service, Digital</td></tr>
+  <tr><td>M10</td><td>Mirdif</td><td>Store sections*</td></tr>
+  <tr><td>M11</td><td>Nation Tower</td><td>Store sections*</td></tr>
+  <tr><td>M12</td><td>Operations</td><td>HSE, Hygiene, Maintenance, Transport</td></tr>
+  <tr><td>M13</td><td>Production</td><td>Bakery, Butchery</td></tr>
+  <tr><td>M14</td><td>Purchase</td><td>Logistics, Purchase</td></tr>
+  <tr><td>M15</td><td>Rapid</td><td>FSD</td></tr>
+  <tr><td>M16</td><td>Retail</td><td>F&amp;V, Product Manager</td></tr>
+  <tr><td>M17</td><td>SZR</td><td>Store sections*</td></tr>
+  <tr><td>M18</td><td>Warehouse</td><td>GSL, OFC</td></tr>
+</table>
+<p class="muted">* Store sections: Café, Discount Store, F&amp;V, Home Delivery, Nutrition, Pizza.</p>
+<p>The full list, with a row per department and section pair, is in <code>Department_Section_Master.xlsx</code> next to this document.</p>
+<div class="note">
+  <strong>Clean-up of 7 Dec 2026.</strong> Duplicate and misspelt departments were merged (for example Barsha to Al Barsha, "700 - Warehouse" and "780- Warehouse" to Warehouse). Former sub-departments became sections, and their tickets got the main department plus the section (for example NRB-BUTCHERY to Production / Butchery, Customer Service to Marketing / Customer Service, Ecommerce to Information Technology / Ecommerce). The script is <code>backend/scripts/dept-cleanup.js</code>: dry run by default, <code>--apply</code> to change, safe to run twice.
+</div>
+
+<!-- 7 -->
+<h2 id="rotation">7. Department rotation</h2>
+<p>Visakh and Naseef swap ownership of departments on a schedule, so that both learn every part of the business and the load stays near 40/60 by user count (132 users in total). The plans came from the "Rotation Plan" sheet in <code>Department_Section_Master.xlsx</code>.</p>
+<table>
+  <tr><th>Department</th><th>Plan A</th><th>Plan B</th></tr>
+  <tr><td>Finance, HR, Information Technology, Production</td><td>Naseef</td><td>Naseef (fixed)</td></tr>
+  <tr><td>Administration, Marketing, Operations, Purchase, Warehouse</td><td>Visakh</td><td>Naseef</td></tr>
+  <tr><td>Al Barsha, City Land, Golden Mile, Greens, Mirdif, Nation Tower, SZR, Rapid, Retail</td><td>Naseef</td><td>Visakh</td></tr>
+  <tr><td><strong>Split by users</strong></td><td>Visakh 51 (39%), Naseef 81</td><td>Visakh 55 (42%), Naseef 77</td></tr>
+</table>
+<h3>How it runs</h3>
+<ul>
+  <li>Plan A has been active since go-live on 7 Dec 2026. The plan flips at <strong>00:00 Dubai time on the 1st and the 15th</strong> of each month. The first switch, to Plan B, is on 15 Dec 2026.</li>
+  <li>A server job checks every hour. If the server was down across a switch date it switches once when it comes back, not once for each missed date. Changing the switch days or resuming does not cause a catch-up switch.</li>
+  <li>The admin controls are in Admin Panel, Rotation:
     <ul>
-      <li>Session-based authentication using <code>express-session</code></li>
-      <li>Passwords hashed with <code>bcryptjs</code> (12 salt rounds)</li>
-      <li>Sessions persist for 7 days</li>
-      <li>All API requests automatically send session cookies</li>
-      <li>Unauthenticated requests are redirected to the login page</li>
+      <li>edit the owner of any department in Plan A or Plan B;</li>
+      <li>see the split for each plan, the active plan and the next switch date;</li>
+      <li>Switch now, Skip next switch, and Pause or Resume;</li>
+      <li>change the switch days;</li>
+      <li>read the switch history, which shows who switched, when, and from which plan to which.</li>
     </ul>
-    <h3>User Roles</h3>
-    <table>
-      <thead><tr><th>Role</th><th>Capabilities</th></tr></thead>
-      <tbody>
-        <tr><td><strong>ADMIN</strong></td><td>See all tickets, manage users, access Admin Panel, delete tickets and users, access Invoice Tracker and Supplier Master</td></tr>
-        <tr><td><strong>AGENT</strong></td><td>See only assigned tickets, update ticket status, add comments, change own password</td></tr>
-      </tbody>
-    </table>
-    <h3>Security Rules</h3>
+  </li>
+  <li>Agents see their current departments on the Dashboard, until the next switch.</li>
+  <li>Owners are linked to user accounts, not names, so the plans keep working if staff change. Reassign the departments of anyone who leaves.</li>
+</ul>
+<p>Code: <code>backend/lib/rotation.js</code> (owner lookup and the switch job), <code>backend/routes/rotation.js</code> (API), <code>frontend/src/components/RotationPanel.jsx</code> (screen). Migration <code>20261208000001_rotation</code> created the tables and loaded both plans.</p>
+
+<!-- 8 -->
+<h2 id="portal">8. Department portal</h2>
+<ol>
+  <li>An agent or admin creates the department's login on End users. The login owner becomes the first contact.</li>
+  <li>The division head logs in and adds the people who may raise tickets (name and mobile required).</li>
+  <li>Anyone with the shared login raises a ticket, picks their own name and chooses Low, Medium or High urgency. Department and the Portal channel are set automatically.</li>
+  <li>The ticket goes to the rotation owner of that department (section 5), or to Unassigned.</li>
+</ol>
+<ul>
+  <li><strong>Our tickets</strong> shows every ticket of the department, a plain-language history, the "What IT did" resolution and comments. The department can comment but cannot change status, urgency or assignee.</li>
+  <li>The portal history hides internal entries: due-date reasons, time added by hand and blocked close attempts.</li>
+  <li>Removing a contact only hides it from the dropdown; old tickets keep the name.</li>
+  <li>No email alerts yet.</li>
+</ul>
+
+<!-- 9 -->
+<h2 id="pchealth">9. PC Health</h2>
+<p>Admin only. Each office PC and each POS till reports a set of health checks once a day; the admin turns findings into tickets.</p>
+<h3>On the PC</h3>
+<ul>
+  <li>The script is <code>APC_Health.ps1</code>. The master copy is <code>.claude/skills/Endpoint/APC_Health.ps1</code>, and the copy that is run is on the share <code>\\10.31.7.39\IT-Dept\</code>. It is run once per PC with <code>-Setup</code> and an enrolment code.</li>
+  <li>Setup creates two hidden scheduled tasks that run as SYSTEM:
     <ul>
-      <li>Disabled users receive a 403 error on login — cannot access the system</li>
-      <li>Agents cannot access the <code>/admin</code> or <code>/invoices</code> routes — redirected to Dashboard</li>
-      <li>Agents cannot call admin-only API endpoints (<code>/api/users</code>, <code>/api/suppliers</code>, <code>/api/invoices</code>) — receive 403 response</li>
-      <li>Users cannot disable or delete their own account</li>
+      <li><code>\Acronis\Acronis Agent Sync</code> sends the daily report at a random time between 11:00 and 12:00. It waits for the network and is stopped after 30 minutes. A missed run (PC off or asleep) runs soon after the next start-up. Several missed days produce one catch-up report.</li>
+      <li><code>\Acronis\Acronis OneDrive Helper</code> runs at sign-in and every 15 minutes to keep OneDrive running. It sends nothing.</li>
     </ul>
-  </div>
+  </li>
+  <li>The PC downloads the current script from the server on each run, so a script update reaches every PC on its next daily run.</li>
+  <li>Only users who have a desktop open (explorer.exe) are checked. An account used only for "Run as administrator" is ignored.</li>
+  <li>A Windows Update failure is not reported if the same update installed later.</li>
+  <li>The setup screen shows only a short status. Run with <code>-Detail</code> to see the full result table.</li>
+</ul>
+<h3>Profiles: Office PCs and POS tills</h3>
+<p>One script (v1.6) serves both. The profile is saved on the PC at setup, and every later run, including the daily task, uses it.</p>
+<ul>
+  <li><strong>Office</strong> is the default. PCs set up before v1.6 run as Office with no change.</li>
+  <li><strong>POS</strong> is set once per till: <code>APC_Health.ps1 -Setup -Profile POS -Company OFC</code>. Test first without changing anything: <code>-Profile POS -Detail</code>.</li>
+</ul>
+<table>
+  <tr><th></th><th>Office PCs</th><th>POS tills</th></tr>
+  <tr><td>Antivirus</td><td>Acronis</td><td>Defender (real-time, definitions age, tamper protection)</td></tr>
+  <tr><td>Office, OneDrive, Data</td><td>Checked</td><td>Skipped</td></tr>
+  <tr><td>Screen lock, BitLocker, Local admins</td><td>Checked</td><td>Skipped</td></tr>
+  <tr><td>Till checks</td><td>Not checked</td><td>OB Hardware Manager (Java, port 8090), CW Hardware Controller (CWHCPOS.exe, answers on 127.0.0.1:8070), startup shortcuts (CW POS page and both controllers), Chrome update waiting, Java present, time sync</td></tr>
+  <tr><td>Shared</td><td colspan="2">Windows activation, updates, restart, disk, firewall, Remote Desktop, remote tools</td></tr>
+</table>
+<p>Rules agreed for tills:</p>
+<ul>
+  <li>A portable AnyDesk (not installed) is allowed for vendor support. An installed AnyDesk still fails.</li>
+  <li>RealVNC 4 is licensed and shows OK.</li>
+  <li>Old Java is kept because OB needs it. Only "no Java at all" is flagged.</li>
+  <li>TPM and Secure Boot are not checked.</li>
+  <li>Windows Time must run. Setup sets it to Automatic, and the daily check restarts and resyncs it if it is off. This is the only thing the check repairs by itself; the Mode line then reads "time service started".</li>
+</ul>
+<p>The first till enrolled is SSZR01 (9 Dec 2026). Some tills have a blank BIOS model and serial ("To be filled by O.E.M."); the server identifies PCs by their Windows install ID, so this does not merge them.</p>
+<h3>Priority levels</h3>
+<p>Every flagged check gets a level, set on the server in <code>backend/lib/pcchecks.js</code>, so a level can change without re-running anything on the PCs.</p>
+<table>
+  <tr><th>Level</th><th>Meaning</th><th>Examples</th></tr>
+  <tr><td><strong>P1</strong> (dark red)</td><td>Exposed now</td><td>Antivirus or Acronis services down, Defender off or tamper protection off, definitions over 7 days old, updates 60+ days, firewall off, a POS controller down, Chrome missing on a till</td></tr>
+  <tr><td><strong>P2</strong> (orange)</td><td>Fix this week</td><td>Updates 35+ days, extra local admins, restart pending, Remote Desktop on, disk health or C: full, definitions 3 to 7 days old, clock not syncing, no Java on a till</td></tr>
+  <tr><td><strong>P3</strong> (light blue)</td><td>Fix when convenient</td><td>Activation, Office licence, OneDrive, BitLocker, remote tools not allowed, startup shortcuts missing, Chrome update waiting</td></tr>
+  <tr><td><strong>P4</strong> (grey)</td><td>Housekeeping</td><td>Everything else</td></tr>
+</table>
+<h3>In Case Manager</h3>
+<ul>
+  <li><strong>View switch</strong> at the top of the page: <strong>Office PCs | POS tills | Everything</strong>. Office is the default. The counts line and every filter chip count only the chosen group. The choice is remembered per browser, and a link can open a view directly with <code>?view=office</code>, <code>pos</code> or <code>all</code>. In Everything, tills carry a POS tag. A PC is a till when its report contains POS checks, so there is no database field for it.</li>
+  <li>The list shows the result of every PC: FAIL, Silent, WARN or OK, and a Priority column (the PC's highest level; the default order puts P1 PCs first). Findings on a PC are sorted by level, each with its colour badge. Click a column header to sort it: the first click sorts descending, the second ascending and the third restores the default order. Filters include "No department".</li>
+  <li>A PC that has not reported for <strong>3 days</strong> is marked Silent.</li>
+  <li>The admin selects findings on a PC and raises <strong>one ticket per PC</strong> (channel PC Health, IT Section Endpoint Support). Only one open ticket per check is allowed.</li>
+  <li>After a ticket is closed, the next report re-checks it. If the problem is still there, the gap is flagged.</li>
+  <li><strong>Exclusions:</strong> an admin can exclude a FAIL or WARN check on a PC, with a reason, either "Until the finding changes" or "Always". Excluded checks are left out of counts and Needs attention. The Exclusions tab lists every exclusion across all PCs. "Exclude selected" excludes several ticked checks on a PC at once with one reason.</li>
+  <li><strong>Department on each PC</strong> drives the rotation. A PC with no department raises unassigned tickets.</li>
+</ul>
+<h3>Updating the script</h3>
+<ol>
+  <li>Edit and test the master copy. Staging serves it straight from the Endpoint folder.</li>
+  <li>Copy it to the server: <code>~/Case_Management/apc/APC_Health.ps1</code> (mounted read-only into the backend, no restart needed).</li>
+  <li>Copy it to <code>\\10.31.7.39\IT-Dept\</code> for new set-ups.</li>
+  <li>Keep the previous version on the server next to it (for example <code>APC_Health.ps1.v1.5</code>) so a rollback is one copy.</li>
+</ol>
+<div class="note">The script must stay compatible with Windows PowerShell 5.1. It must not mention the company name or domain, and it must not leave a readable copy on the PC. The enrolment code is only in the server's <code>.env</code> (<code>APC_ENROLL_CODE</code>), never in git or in documents.</div>
 
-  <!-- SECTION 8 -->
-  <div class="section">
-    <h2 class="section-title"><span>8</span> Key Features</h2>
-    <h3>Ticket Management</h3>
+<!-- 10 -->
+<h2 id="other">10. Other modules</h2>
+<h3>Timer, My day and Time report</h3>
+<p>Agents start and stop a timer on a ticket, or add time by hand. My day shows the agent's day; the Time report (admin) shows time per ticket and per agent.</p>
+<h3>Recurring checks</h3>
+<p>Admin-defined checks on a schedule. Each run raises a ticket with channel Scheduled, assigned to the chosen agent with the IT Section rule applied.</p>
+<h3>Invoices and suppliers</h3>
+<p>Admin only. Supplier master, and invoices with status, currency and due tracking.</p>
+<h3>CW Compass</h3>
+<p>Admin only. Syncs the vendor's ticket portal every 3 hours (<code>COMPASS_SYNC_HOURS</code>) into read-only tables so the team can follow vendor tickets in one place. The portal's "updated" date and SLA-breach flag are unreliable; read the notes thread.</p>
+<h3>AI writing assistance</h3>
+<p>The "smart" text boxes on tickets can tidy up a description or resolution using Google's <code>gemma-3-12b-it</code> model (<code>/api/ai</code>, key <code>GOOGLE_AI_API_KEY</code>). If the key is missing, the rest of the app works as normal.</p>
+
+<!-- 11 -->
+<h2 id="admin">11. Admin Panel</h2>
+<ul>
+  <li><strong>Team members:</strong> add, <strong>Edit</strong> (name, email, role, new password), Disable, Delete.
     <ul>
-      <li>Create tickets with Title, Requestor, Description, Priority, Assigned To, Due Date</li>
-      <li>System auto-generates Ticket ID and Creation Date</li>
-      <li>Resolution field mandatory before a ticket can be marked Done</li>
-      <li>Status workflow: <strong>To Do → In Progress → In Review → Done</strong></li>
+      <li>Changing a role or resetting a password signs that user out at once. Renaming does not.</li>
+      <li>An admin cannot change their own role. Duplicate or invalid emails are refused. Passwords need at least 6 characters.</li>
+      <li>Deleting a user unassigns their tickets and keeps their history.</li>
     </ul>
-    <h3>Multiple Views</h3>
-    <ul>
-      <li><strong>Dashboard</strong> — summary stats and recent activity at a glance</li>
-      <li><strong>Kanban Board</strong> — drag-and-drop workflow management</li>
-      <li><strong>Calendar View</strong> — timeline view for deadline management</li>
-      <li><strong>List View</strong> — detailed table with search, filters, sorting, and export</li>
-    </ul>
-    <h3>Export</h3>
-    <ul>
-      <li>Export current filtered ticket list to CSV</li>
-      <li>Export current filtered ticket list to Excel (.xls)</li>
-      <li>Files automatically named with today's date</li>
-    </ul>
-    <h3>Team Management (Admin)</h3>
-    <ul>
-      <li>Create team members with a temporary password</li>
-      <li>Assign roles: Admin or Agent</li>
-      <li>Disable users — blocks login and hides from assignment, but preserves all data</li>
-      <li>Re-enable disabled users at any time</li>
-      <li>Delete users — all related tickets are safely reassigned</li>
-    </ul>
-    <h3>Collaboration</h3>
-    <ul>
-      <li>Post comments on any ticket</li>
-      <li>Automatic activity log records all status changes with timestamp and actor</li>
-    </ul>
-    <h3>AI Writing Assistance</h3>
-    <ul>
-      <li>Every description, resolution, comment, and due-date-reason field has a <strong>✨ Improve</strong> button</li>
-      <li>Powered by <strong>Google AI Studio — Gemma 3 12B</strong> (free tier, no cost)</li>
-      <li>Fixes grammar, spelling, and sentence structure while preserving all technical terms</li>
-      <li>Suggestion is shown as a preview — users choose to Accept or Discard before any change is applied</li>
-    </ul>
-    <h3>Invoice Tracking (Admin)</h3>
-    <ul>
-      <li>Maintain a <strong>Supplier Master</strong> with name, address, and payment terms per supplier</li>
-      <li>Log invoices against suppliers with invoice number, dates, description, amount, status, and accounts remarks</li>
-      <li>Supports <strong>AED and USD</strong> currencies per invoice</li>
-      <li>Outstanding total automatically converts USD to AED using the fixed peg rate (1 USD = 3.6725 AED)</li>
-      <li>Invoice statuses: Pending → Submitted → Approved → Paid / Rejected</li>
-      <li>Filter invoices by supplier or status; outstanding bar always reflects the filtered view</li>
-    </ul>
-    <h3>Dashboard Analytics</h3>
-    <ul>
-      <li><strong>Performance KPIs (all users):</strong> weekly tickets opened, weekly resolved, monthly tickets opened, monthly resolution rate %</li>
-      <li><strong>Agent Performance chart (Admin only):</strong> grouped bar chart comparing tickets opened vs resolved per agent</li>
-      <li><strong>Weekly Trend chart (Admin only):</strong> line chart showing last 4 weeks opened vs resolved</li>
-      <li><strong>Monthly Trend chart (Admin only):</strong> bar chart showing last 6 months opened vs resolved</li>
-    </ul>
-  </div>
+  </li>
+  <li><strong>Rotation:</strong> see section 7.</li>
+  <li>Agents' home IT Section (<code>User.section</code>, <code>sectionFixed</code>) has no screen yet; it is changed in the database.</li>
+</ul>
 
-  <!-- SECTION 9 -->
-  <div class="section section-break">
-    <h2 class="section-title"><span>9</span> Business Logic</h2>
-    <h3>Ticket Visibility by Role</h3>
-    <div class="arch-box">ADMIN  →  sees ALL tickets in the system
-AGENT  →  sees ONLY tickets assigned to them</div>
-    <h3>Resolution Enforcement</h3>
-    <ul>
-      <li>The Resolution field only appears when Status is set to DONE</li>
-      <li>Resolution text is mandatory — save is blocked on both client and server if empty</li>
-      <li>Ensures every closed ticket has a documented resolution before it is closed</li>
-    </ul>
-    <h3>User Deletion Cascade</h3>
-    <p>When an admin deletes a user, the following cleanup steps run in order:</p>
-    <ol>
-      <li>All tickets <strong>assigned to</strong> the user are unassigned</li>
-      <li>All tickets <strong>created by</strong> the user are reassigned to the deleting admin</li>
-      <li>All <strong>comments</strong> by the user are deleted</li>
-      <li>All <strong>activity log</strong> entries by the user are deleted</li>
-      <li>The user record is deleted</li>
-    </ol>
-    <h3>Assignment Dropdown Rules</h3>
-    <ul>
-      <li>Only active (non-disabled) users appear in the Assigned To dropdown</li>
-      <li>Applies to both Create Ticket and Edit Ticket forms</li>
-      <li>Tickets can be left unassigned</li>
-    </ul>
-    <h3>Overdue Detection</h3>
-    <ul>
-      <li>Calculated client-side: <code>dueDate &lt; today AND status !== DONE</code></li>
-      <li>Overdue tickets highlighted in red in List View</li>
-      <li>Warning icon shown on Kanban ticket cards</li>
-    </ul>
-  </div>
+<!-- 12 -->
+<h2 id="arch">12. Architecture and stack</h2>
+<h3>Infrastructure</h3>
+<svg class="diagram" viewBox="0 0 1000 600" role="img" aria-label="Infrastructure diagram of IT Case Manager">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0A5C2E"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a7a"/></marker>
+  </defs>
+  <style>
+    .bx{fill:#fff;stroke:#0A5C2E;stroke-width:1.5}
+    .bxc{fill:#F6F4EE;stroke:#0A5C2E;stroke-width:1.2}
+    .bxg{fill:#f1efe8;stroke:#8a8a7a;stroke-width:1.2}
+    .t{font:600 12px 'Segoe UI',Arial,sans-serif;fill:#1d2a22}
+    .s{font:10.5px 'Segoe UI',Arial,sans-serif;fill:#4a5a50}
+    .h{font:700 12.5px 'Segoe UI',Arial,sans-serif;fill:#8a4b06}
+    .lb{font:italic 10px 'Segoe UI',Arial,sans-serif;fill:#0A5C2E}
+    .lg{font:italic 10px 'Segoe UI',Arial,sans-serif;fill:#6b6b5c}
+    .ln{stroke:#0A5C2E;stroke-width:1.5;fill:none;marker-end:url(#ah)}
+    .dl{stroke:#8a8a7a;stroke-width:1.3;stroke-dasharray:5 4;fill:none;marker-end:url(#ahg)}
+  </style>
 
-  <!-- SECTION 10 -->
-  <div class="section">
-    <h2 class="section-title"><span>10</span> Docker &amp; Deployment</h2>
-    <h3>System Architecture</h3>
-    <div class="arch-box">Browser
-  └── http://localhost (port 80)
-        └── Nginx (frontend container)
-              ├── /         → serves React SPA (static files)
-              └── /api/*    → proxied to backend:3001
-                                └── Express + Prisma (backend container)
-                                      └── PostgreSQL 16 (db container)</div>
-    <h3>Docker Compose Services</h3>
-    <table>
-      <thead><tr><th>Service</th><th>Image</th><th>Port</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td>db</td><td>postgres:16</td><td>Internal only</td><td>PostgreSQL database with persistent volume</td></tr>
-        <tr><td>backend</td><td>Custom build</td><td>Internal (3001)</td><td>Node.js + Express API server</td></tr>
-        <tr><td>frontend</td><td>Custom build</td><td>80:80</td><td>Nginx serving the React app</td></tr>
-      </tbody>
-    </table>
-    <h3>Backend Dockerfile Startup Sequence</h3>
-    <ol>
-      <li>Base image: <code>node:18-slim</code> (Debian — required for Prisma SSL compatibility)</li>
-      <li>Installs <code>openssl</code> and <code>postgresql-client</code></li>
-      <li>Copies code and runs <code>npm install</code></li>
-      <li>Generates Prisma client</li>
-      <li>On container start: waits for PostgreSQL to be ready</li>
-      <li>Runs <code>prisma migrate deploy</code> to apply schema migrations</li>
-      <li>Runs <code>node seed.js</code> to create default admin if not exists</li>
-      <li>Starts <code>node server.js</code></li>
-    </ol>
-    <h3>Commands</h3>
-    <table>
-      <thead><tr><th>Command</th><th>When to Use</th></tr></thead>
-      <tbody>
-        <tr><td><code>docker-compose up --build</code></td><td>First run or after any code changes</td></tr>
-        <tr><td><code>docker-compose up</code></td><td>Normal start (no code changes)</td></tr>
-        <tr><td><code>docker-compose down</code></td><td>Stop all containers</td></tr>
-        <tr><td><code>docker-compose logs backend</code></td><td>View backend logs for debugging</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <!-- Users -->
+  <rect class="bx" x="15" y="50" width="170" height="60" rx="6"/>
+  <text class="t" x="100" y="73" text-anchor="middle">Staff browsers</text>
+  <text class="s" x="100" y="89" text-anchor="middle">Admin and agents</text>
+  <text class="s" x="100" y="103" text-anchor="middle">log in with email</text>
 
-  <!-- SECTION 11 -->
-  <div class="section section-break">
-    <h2 class="section-title"><span>11</span> Environment Variables</h2>
-    <h3>Backend — backend/.env</h3>
-    <div class="warning-box">⚠️ This file is excluded from the git repository. It must be created manually on every machine where the app is deployed.</div>
-    <pre>DATABASE_URL="postgresql://postgres:secret@localhost:5432/casemgmt"
-SESSION_SECRET="change-this-to-a-random-string"
-PORT=3001
-GOOGLE_AI_API_KEY=your_google_ai_studio_key_here</pre>
-    <table>
-      <thead><tr><th>Variable</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td>DATABASE_URL</td><td>PostgreSQL connection string. Use <code>db</code> as host when running in Docker</td></tr>
-        <tr><td>SESSION_SECRET</td><td>Secret key for signing session cookies — change this in production</td></tr>
-        <tr><td>PORT</td><td>Port the backend listens on (default: 3001)</td></tr>
-        <tr><td>GOOGLE_AI_API_KEY</td><td>API key from <strong>Google AI Studio</strong> (aistudio.google.com). Required for the ✨ Improve AI writing feature. Free tier: 14,400 requests/day.</td></tr>
-      </tbody>
-    </table>
-    <div class="info-box">To get a Google AI Studio API key: go to <strong>aistudio.google.com</strong> → click <strong>Get API Key</strong> → Create API Key. Paste the key into <code>backend/.env</code> on the server. After adding the key, restart the backend container: <code>docker compose restart backend</code></div>
-    <h3>Frontend</h3>
-    <pre>VITE_API_URL="/api"    # Optional — defaults to /api if not set</pre>
-  </div>
+  <rect class="bx" x="15" y="130" width="170" height="60" rx="6"/>
+  <text class="t" x="100" y="153" text-anchor="middle">Department portal</text>
+  <text class="s" x="100" y="169" text-anchor="middle">one login per department</text>
+  <text class="s" x="100" y="183" text-anchor="middle">raises and follows tickets</text>
 
-  <!-- SECTION 12 -->
-  <div class="section">
-    <h2 class="section-title"><span>12</span> Running the App</h2>
-    <h3>With Docker (Recommended)</h3>
-    <div class="info-box">Requirements: Git and Docker Desktop installed</div>
-    <table>
-      <thead><tr><th>#</th><th>Command</th><th>Purpose</th></tr></thead>
-      <tbody>
-        <tr><td>1</td><td><code>git clone https://github.com/aivarya/Case_Management.git</code></td><td>Download the code</td></tr>
-        <tr><td>2</td><td><code>cd Case_Management</code></td><td>Enter project folder</td></tr>
-        <tr><td>3</td><td>Ensure Docker Desktop is running</td><td>Required before next step</td></tr>
-        <tr><td>4</td><td><code>docker-compose up --build</code></td><td>Build and start all containers</td></tr>
-        <tr><td>5</td><td>Wait ~3–5 minutes on first run</td><td>Downloads images, builds, migrates DB</td></tr>
-        <tr><td>6</td><td>Open <code>http://localhost</code> in browser</td><td>Access the application</td></tr>
-      </tbody>
-    </table>
-    <h3>Without Docker (Development Mode)</h3>
-    <div class="info-box">Requirements: Node.js 18+, PostgreSQL running locally</div>
-    <pre># Terminal 1 — Backend
-cd backend
-npm install
-npx prisma migrate deploy
-node seed.js
-node server.js
+  <rect x="8" y="215" width="184" height="205" rx="8" fill="none" stroke="#8a8a7a" stroke-dasharray="4 4"/>
+  <text class="lg" x="15" y="436">Office LAN</text>
+  <rect class="bx" x="15" y="225" width="170" height="80" rx="6"/>
+  <text class="t" x="100" y="246" text-anchor="middle">Office PCs</text>
+  <text class="s" x="100" y="262" text-anchor="middle">Acronis Agent Sync task</text>
+  <text class="s" x="100" y="276" text-anchor="middle">daily, 11:00 to 12:00</text>
+  <text class="s" x="100" y="290" text-anchor="middle">SYSTEM, PowerShell 5.1</text>
 
-# Terminal 2 — Frontend
-cd frontend
-npm install
-npm run dev</pre>
-    <p>Open browser: <code>http://localhost:5173</code></p>
-  </div>
+  <rect class="bxg" x="15" y="350" width="170" height="60" rx="6"/>
+  <text class="t" x="100" y="372" text-anchor="middle">IT share</text>
+  <text class="s" x="100" y="388" text-anchor="middle">\\10.31.7.39\IT-Dept</text>
+  <text class="s" x="100" y="402" text-anchor="middle">setup copy of the script</text>
+  <path class="dl" d="M100,350 L100,307"/>
+  <text class="lg" x="106" y="333">run once, -Setup</text>
 
-  <!-- SECTION 13 -->
-  <div class="section">
-    <h2 class="section-title"><span>13</span> Default Login Credentials</h2>
-    <div class="login-box">
-      <div class="field">
-        <div class="label">URL</div>
-        <div class="value">http://localhost</div>
-      </div>
-      <div class="field">
-        <div class="label">Email</div>
-        <div class="value">admin@company.com</div>
-      </div>
-      <div class="field">
-        <div class="label">Password</div>
-        <div class="value">admin123</div>
-      </div>
-      <div class="field">
-        <div class="label">Role</div>
-        <div class="value">ADMIN</div>
-      </div>
-    </div>
-    <div class="warning-box">⚠️ Change the admin password immediately after first login. Use the <strong>Password</strong> button in the top navigation bar.</div>
-  </div>
+  <!-- Internet -->
+  <rect class="bxc" x="200" y="150" width="115" height="95" rx="30"/>
+  <text class="t" x="257" y="180" text-anchor="middle">Internet</text>
+  <text class="s" x="257" y="197" text-anchor="middle">cms.organic-</text>
+  <text class="s" x="257" y="210" text-anchor="middle">erp.com</text>
+  <text class="s" x="257" y="228" text-anchor="middle">HTTPS only</text>
+  <path class="ln" d="M185,80 L205,170"/>
+  <path class="ln" d="M185,160 L200,190"/>
+  <path class="ln" d="M185,262 L205,225"/>
 
-  <!-- SECTION 14 -->
-  <div class="section section-break">
-    <h2 class="section-title"><span>14</span> Recent Updates — v1.1 (April 2026)</h2>
+  <!-- EC2 -->
+  <rect x="330" y="20" width="470" height="470" rx="8" fill="#fffaf2" stroke="#c77d1a" stroke-width="2"/>
+  <text class="h" x="345" y="42">AWS EC2 · Ubuntu · 54.169.119.103</text>
 
-    <h3>Gemma AI Writing Assistance</h3>
-    <p>Added a <strong>✨ Improve</strong> button to all long-text input fields throughout the application. When clicked, the current field text is sent to Google AI Studio (Gemma 3 12B model) which returns a grammar- and spelling-corrected version. The user is shown the suggestion in a preview panel and can Accept or Discard it — the original text is never replaced automatically.</p>
-    <h4>Fields with AI Improve:</h4>
-    <ul>
-      <li>Description — Create Ticket form</li>
-      <li>Description — Edit Ticket modal</li>
-      <li>Resolution — Edit Ticket modal (visible when status = DONE)</li>
-      <li>Due Date Change Reason — Edit Ticket modal (visible when due date is modified)</li>
-      <li>Comment — CommentThread</li>
-    </ul>
-    <h4>New files added:</h4>
-    <table>
-      <thead><tr><th>File</th><th>Purpose</th></tr></thead>
-      <tbody>
-        <tr><td><code>backend/routes/ai.js</code></td><td>POST /api/ai/correct — calls Gemma via Google AI Studio SDK</td></tr>
-        <tr><td><code>frontend/src/components/SmartTextarea.jsx</code></td><td>Reusable textarea + Improve button + suggestion panel</td></tr>
-      </tbody>
-    </table>
-    <h4>Files modified:</h4>
-    <table>
-      <thead><tr><th>File</th><th>Change</th></tr></thead>
-      <tbody>
-        <tr><td><code>backend/package.json</code></td><td>Added <code>@google/generative-ai ^0.21.0</code></td></tr>
-        <tr><td><code>backend/server.js</code></td><td>Mounted <code>/api/ai</code> route</td></tr>
-        <tr><td><code>frontend/src/api.js</code></td><td>Added <code>improveText()</code> method</td></tr>
-        <tr><td><code>frontend/src/pages/CreateTicketForm.jsx</code></td><td>Swapped description textarea → SmartTextarea</td></tr>
-        <tr><td><code>frontend/src/components/TicketModal.jsx</code></td><td>Swapped description, resolution, due-date-reason → SmartTextarea</td></tr>
-        <tr><td><code>frontend/src/components/CommentThread.jsx</code></td><td>Swapped comment textarea → SmartTextarea</td></tr>
-        <tr><td><code>frontend/src/styles/global.css</code></td><td>Added SmartTextarea and suggestion panel styles</td></tr>
-        <tr><td><code>backend/.env</code></td><td>Added <code>GOOGLE_AI_API_KEY</code> variable (must be set manually on each server)</td></tr>
-      </tbody>
-    </table>
-    <div class="warning-box">⚠️ Because <code>backend/package.json</code> changed, a full Docker rebuild is required after pulling this version: <code>docker compose down &amp;&amp; docker compose up -d --build</code></div>
+  <rect x="345" y="55" width="440" height="305" rx="6" fill="#F6F4EE" stroke="#0A5C2E" stroke-dasharray="6 4"/>
+  <text class="s" x="358" y="73">Docker Compose · 4 containers</text>
+  <path class="ln" d="M315,197 L358,197"/>
+  <text class="lb" x="333" y="190">443</text>
 
-    <h3>Dashboard Analytics Enhancements</h3>
-    <p>The Dashboard now includes two new rows of analytics below the existing charts.</p>
-    <h4>Row 3 — Performance KPIs (visible to all users)</h4>
-    <ul>
-      <li><strong>Weekly Tickets Opened</strong> — count of tickets created in the last 7 days</li>
-      <li><strong>Weekly Resolved</strong> — count of tickets moved to DONE in the last 7 days</li>
-      <li><strong>Monthly Tickets Opened</strong> — count of tickets created in the last 30 days</li>
-      <li><strong>Monthly Resolution Rate %</strong> — percentage of last-30-day tickets that were resolved</li>
-    </ul>
-    <h4>Row 4 — Admin-only Charts (3 side-by-side)</h4>
-    <ul>
-      <li><strong>Agent Performance</strong> — grouped bar chart (opened vs resolved per agent)</li>
-      <li><strong>Weekly Trend</strong> — line chart showing opened vs resolved over the last 4 weeks</li>
-      <li><strong>Monthly Trend</strong> — bar chart showing opened vs resolved over the last 6 months</li>
-    </ul>
-    <h4>Files modified:</h4>
-    <table>
-      <thead><tr><th>File</th><th>Change</th></tr></thead>
-      <tbody>
-        <tr><td><code>frontend/src/pages/Dashboard.jsx</code></td><td>Added PerformanceKPIs, WeeklyTrend, MonthlyTrend components; updated Row 3 and Row 4 layout</td></tr>
-      </tbody>
-    </table>
+  <rect class="bx" x="360" y="150" width="120" height="95" rx="6"/>
+  <text class="t" x="420" y="172" text-anchor="middle">nginx</text>
+  <text class="s" x="420" y="189" text-anchor="middle">nginx:alpine</text>
+  <text class="s" x="420" y="204" text-anchor="middle">TLS on 443</text>
+  <text class="s" x="420" y="219" text-anchor="middle">80 redirects to 443</text>
+  <text class="s" x="420" y="234" text-anchor="middle">only open ports</text>
 
-  </div>
+  <rect class="bx" x="520" y="80" width="250" height="55" rx="6"/>
+  <text class="t" x="645" y="102" text-anchor="middle">frontend</text>
+  <text class="s" x="645" y="120" text-anchor="middle">nginx serving the React build (Vite)</text>
 
-  <!-- SECTION 15 -->
-  <div class="section section-break">
-    <h2 class="section-title"><span>15</span> Recent Updates — v1.2 (April 2026)</h2>
+  <rect class="bx" x="520" y="155" width="250" height="110" rx="6"/>
+  <text class="t" x="645" y="176" text-anchor="middle">backend</text>
+  <text class="s" x="645" y="193" text-anchor="middle">Node 18 · Express 4 · port 3001</text>
+  <text class="s" x="645" y="208" text-anchor="middle">Prisma 5 · sessions stored in Postgres</text>
+  <text class="s" x="645" y="223" text-anchor="middle">runs migrations on every start</text>
+  <text class="s" x="645" y="238" text-anchor="middle">jobs: Compass sync, recurring checks,</text>
+  <text class="s" x="645" y="252" text-anchor="middle">rotation switch (hourly)</text>
 
-    <h3>Invoice Tracker &amp; Supplier Master (Admin Only)</h3>
-    <p>Added a dedicated <strong>Invoice Tracker</strong> module accessible only to Admins via a new <strong>Invoices</strong> link in the navigation bar. The module has two tabs: Outstanding Invoices and Supplier Master.</p>
+  <rect class="bx" x="520" y="285" width="130" height="62" rx="6"/>
+  <text class="t" x="585" y="305" text-anchor="middle">db</text>
+  <text class="s" x="585" y="321" text-anchor="middle">postgres:16</text>
+  <text class="s" x="585" y="336" text-anchor="middle">volume pgdata</text>
 
-    <h4>Supplier Master</h4>
-    <ul>
-      <li>Maintain a master list of suppliers/vendors with name, address, and payment terms</li>
-      <li>Add, edit, and delete suppliers via an inline sidebar form</li>
-      <li>Deletion is blocked if the supplier has any invoices linked — prevents orphaned records</li>
-    </ul>
+  <path class="ln" d="M480,175 L500,175 L500,107 L518,107"/>
+  <text class="lb" x="487" y="100">/</text>
+  <path class="ln" d="M480,212 L518,212"/>
+  <text class="lb" x="484" y="206">/api</text>
+  <path class="ln" d="M585,265 L585,283"/>
 
-    <h4>Invoice Entry</h4>
-    <ul>
-      <li>Log invoices against a supplier with the following fields: Supplier (dropdown from master), Invoice Number, Invoice Date, Submitted to Accounts Date, Invoice Description, Amount with Currency, Status, Remarks from Accounts</li>
-      <li>Invoice statuses: <strong>PENDING → SUBMITTED → APPROVED → PAID / REJECTED</strong></li>
-      <li>Edit and delete any invoice at any time</li>
-      <li>Filter the invoice list by supplier or by status</li>
-    </ul>
+  <!-- Host folders -->
+  <rect class="bxg" x="345" y="375" width="102" height="70" rx="5"/>
+  <text class="t" x="396" y="395" text-anchor="middle">Certificates</text>
+  <text class="s" x="396" y="411" text-anchor="middle">/etc/letsencrypt</text>
+  <text class="s" x="396" y="425" text-anchor="middle">read-only mount</text>
 
-    <h4>Multi-Currency Support (AED &amp; USD)</h4>
-    <ul>
-      <li>Each invoice can be entered in <strong>AED</strong> or <strong>USD</strong></li>
-      <li>AED is the UAE Dirham — the primary operating currency</li>
-      <li>USD invoices show a live AED conversion preview inside the entry form</li>
-      <li>The outstanding total bar always displays the <strong>combined AED value</strong>, converting any USD invoices using the fixed peg rate: <strong>1 USD = 3.6725 AED</strong></li>
-      <li>When USD invoices are included in the outstanding total, a rate note is shown: <em>"USD converted @ 3.6725 AED"</em></li>
-      <li>In the invoice table, USD rows show the original USD amount plus the AED equivalent below it</li>
-    </ul>
+  <rect class="bxg" x="457" y="375" width="102" height="70" rx="5"/>
+  <text class="t" x="508" y="395" text-anchor="middle">Backups</text>
+  <text class="s" x="508" y="411" text-anchor="middle">~/backups</text>
+  <text class="s" x="508" y="425" text-anchor="middle">pg_dump per deploy</text>
 
-    <h4>New files added:</h4>
-    <table>
-      <thead><tr><th>File</th><th>Purpose</th></tr></thead>
-      <tbody>
-        <tr><td><code>backend/routes/suppliers.js</code></td><td>Admin-only CRUD for supplier master — GET, POST, PATCH, DELETE</td></tr>
-        <tr><td><code>backend/routes/invoices.js</code></td><td>Admin-only CRUD for invoices — GET (with supplier), POST, PATCH, DELETE</td></tr>
-        <tr><td><code>frontend/src/pages/InvoicePage.jsx</code></td><td>Invoice Tracker page — two-tab layout with Outstanding Invoices and Supplier Master</td></tr>
-        <tr><td><code>backend/prisma/migrations/20260407000001_add_suppliers_invoices/</code></td><td>Creates Supplier and Invoice tables, InvoiceStatus enum</td></tr>
-        <tr><td><code>backend/prisma/migrations/20260407000002_add_invoice_currency/</code></td><td>Adds <code>currency</code> column (TEXT, default AED) to Invoice table</td></tr>
-      </tbody>
-    </table>
+  <rect class="bxg" x="569" y="375" width="102" height="70" rx="5"/>
+  <text class="t" x="620" y="395" text-anchor="middle">PC script</text>
+  <text class="s" x="620" y="411" text-anchor="middle">apc/APC_Health.ps1</text>
+  <text class="s" x="620" y="425" text-anchor="middle">read-only mount</text>
 
-    <h4>Files modified:</h4>
-    <table>
-      <thead><tr><th>File</th><th>Change</th></tr></thead>
-      <tbody>
-        <tr><td><code>backend/prisma/schema.prisma</code></td><td>Added <code>Supplier</code> model, <code>Invoice</code> model, and <code>InvoiceStatus</code> enum</td></tr>
-        <tr><td><code>backend/server.js</code></td><td>Mounted <code>/api/suppliers</code> and <code>/api/invoices</code> routes</td></tr>
-        <tr><td><code>frontend/src/api.js</code></td><td>Added <code>getSuppliers</code>, <code>createSupplier</code>, <code>updateSupplier</code>, <code>deleteSupplier</code>, <code>getInvoices</code>, <code>createInvoice</code>, <code>updateInvoice</code>, <code>deleteInvoice</code> methods</td></tr>
-        <tr><td><code>frontend/src/App.jsx</code></td><td>Added admin-only <code>/invoices</code> route pointing to <code>InvoicePage</code></td></tr>
-        <tr><td><code>frontend/src/components/Navbar.jsx</code></td><td>Added <strong>Invoices</strong> nav link — visible to ADMIN only</td></tr>
-        <tr><td><code>frontend/src/styles/global.css</code></td><td>Added Invoice Tracker styles: tabs, split layout, status badges, currency selector, summary bar, rate note</td></tr>
-      </tbody>
-    </table>
+  <rect class="bxg" x="681" y="375" width="102" height="70" rx="5"/>
+  <text class="t" x="732" y="395" text-anchor="middle">.env</text>
+  <text class="s" x="732" y="411" text-anchor="middle">secrets and codes</text>
+  <text class="s" x="732" y="425" text-anchor="middle">not in git</text>
+  <text class="lg" x="345" y="470">Host folders in ~/Case_Management (except certificates)</text>
 
-    <div class="warning-box">⚠️ This version adds new database tables. A Docker rebuild is required after pulling: <code>docker-compose down &amp;&amp; git pull &amp;&amp; docker-compose up -d --build</code>. The migrations will apply automatically on container startup.</div>
+  <path class="dl" d="M396,375 L415,247"/>
+  <path class="dl" d="M560,347 L530,373"/>
+  <path class="dl" d="M640,375 L680,267"/>
+  <path class="dl" d="M740,375 L740,267"/>
 
-    <hr>
-    <p style="text-align:center; color:#888; font-size:9pt; margin-top:32px;">
-      IT Case Manager — Internal Project Documentation &nbsp;|&nbsp; github.com/aivarya/Case_Management &nbsp;|&nbsp; April 2026 — v1.2
-    </p>
-  </div>
+  <!-- External -->
+  <rect class="bxg" x="835" y="150" width="155" height="60" rx="6"/>
+  <text class="t" x="912" y="172" text-anchor="middle">Google AI</text>
+  <text class="s" x="912" y="188" text-anchor="middle">gemma-3-12b-it</text>
+  <text class="s" x="912" y="202" text-anchor="middle">writing assistance</text>
+
+  <rect class="bxg" x="835" y="225" width="155" height="60" rx="6"/>
+  <text class="t" x="912" y="247" text-anchor="middle">CW Compass</text>
+  <text class="s" x="912" y="263" text-anchor="middle">vendor ticket portal</text>
+  <text class="s" x="912" y="277" text-anchor="middle">synced every 3 hours</text>
+
+  <path class="ln" d="M770,180 L833,180"/>
+  <path class="ln" d="M770,250 L833,255"/>
+  <text class="lb" x="776" y="173">HTTPS out</text>
+
+  <rect class="bxg" x="835" y="370" width="155" height="60" rx="6"/>
+  <text class="t" x="912" y="392" text-anchor="middle">GitHub</text>
+  <text class="s" x="912" y="408" text-anchor="middle">aivarya/Case_Management</text>
+  <text class="s" x="912" y="422" text-anchor="middle">branch main</text>
+  <path class="dl" d="M835,400 L802,400"/>
+  <text class="lg" x="805" y="455">git pull</text>
+  <text class="lg" x="805" y="467">at deploy</text>
+
+  <rect class="bxc" x="835" y="490" width="155" height="70" rx="6"/>
+  <text class="t" x="912" y="512" text-anchor="middle">Staging PC</text>
+  <text class="s" x="912" y="528" text-anchor="middle">localhost:5173 and :3001</text>
+  <text class="s" x="912" y="542" text-anchor="middle">Postgres on 5433</text>
+  <path class="dl" d="M912,490 L912,432"/>
+  <text class="lg" x="918" y="466">git push</text>
+
+  <!-- Legend -->
+  <line x1="15" y1="520" x2="55" y2="520" stroke="#0A5C2E" stroke-width="1.5" marker-end="url(#ah)"/>
+  <text class="s" x="62" y="524">request or data flow</text>
+  <line x1="15" y1="542" x2="55" y2="542" stroke="#8a8a7a" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#ahg)"/>
+  <text class="s" x="62" y="546">mount, backup, set-up or deploy</text>
+  <text class="s" x="15" y="575">Only nginx publishes ports. backend (3001) and db (5432) are reachable only inside the Docker network.</text>
+</svg>
+<p class="figcap">Figure 1. Where everything runs. Staff, portal users and office PCs all reach the same site over HTTPS. nginx sends <code>/api</code> to the backend and everything else to the frontend.</p>
+
+<h3>Technology layers</h3>
+<div class="stack">
+  <div class="layer"><div class="name">Browser</div><div class="chips">
+    <span class="chip">React 18</span><span class="chip">Vite</span><span class="chip">React Router 6</span><span class="chip">Chart.js</span><span class="chip">react-big-calendar</span><span class="chip">@hello-pangea/dnd</span><span class="chip">date-fns</span></div></div>
+  <div class="layer"><div class="name">Edge</div><div class="chips">
+    <span class="chip">nginx (alpine)</span><span class="chip">Let's Encrypt TLS</span><span class="chip">HTTP to HTTPS redirect</span></div></div>
+  <div class="layer"><div class="name">API</div><div class="chips">
+    <span class="chip">Node.js 18</span><span class="chip">Express 4</span><span class="chip">express-session</span><span class="chip">connect-pg-simple</span><span class="chip">bcryptjs</span><span class="chip">Prisma 5</span><span class="chip">@google/generative-ai</span></div></div>
+  <div class="layer"><div class="name">Data</div><div class="chips">
+    <span class="chip">PostgreSQL 16</span><span class="chip">Prisma migrations</span><span class="chip">pg_dump backups</span></div></div>
+  <div class="layer"><div class="name">Hosting</div><div class="chips">
+    <span class="chip">AWS EC2 (Ubuntu)</span><span class="chip">Docker Compose</span><span class="chip">GitHub</span></div></div>
+  <div class="layer"><div class="name">Endpoint</div><div class="chips">
+    <span class="chip">Windows PowerShell 5.1</span><span class="chip">Task Scheduler (SYSTEM)</span><span class="chip">HTTPS to /api/pchealth</span></div></div>
+</div>
+<p class="figcap">Figure 2. The technology in each layer, from the browser down to the office PCs.</p>
+
+<h3>Release path</h3>
+<div class="flow">
+  <div class="step"><strong>1. Build</strong><br>Staging on the admin PC, tested with live data copied in</div>
+  <div class="arrow">&#8594;</div>
+  <div class="step"><strong>2. Sign-off</strong><br>Admin approves the change</div>
+  <div class="arrow">&#8594;</div>
+  <div class="step"><strong>3. Push</strong><br>Commit to GitHub, branch main</div>
+  <div class="arrow">&#8594;</div>
+  <div class="step"><strong>4. Back up</strong><br>pg_dump on the server, copy kept on the PC</div>
+  <div class="arrow">&#8594;</div>
+  <div class="step"><strong>5. Deploy</strong><br>git pull, rebuild backend and frontend; migrations run on start</div>
+</div>
+<p class="figcap">Figure 3. Every change goes through staging first. Section 18 gives the commands.</p>
+<table>
+  <tr><th>Layer</th><th>Technology</th></tr>
+  <tr><td>Frontend</td><td>React 18, Vite, React Router 6, Chart.js, react-big-calendar, @hello-pangea/dnd (Kanban), date-fns. Theme: green #0A5C2E on cream #F6F4EE.</td></tr>
+  <tr><td>Backend</td><td>Node.js, Express 4, Prisma 5, express-session with sessions stored in Postgres (connect-pg-simple), bcryptjs, @google/generative-ai.</td></tr>
+  <tr><td>Database</td><td>PostgreSQL 16. Prisma migrations run automatically when the backend starts.</td></tr>
+  <tr><td>Hosting</td><td>AWS EC2 54.169.119.103 (Ubuntu), Docker Compose with four containers: <code>db</code>, <code>backend</code>, <code>frontend</code>, <code>nginx</code>.</td></tr>
+  <tr><td>Background jobs</td><td>Started by <code>server.js</code>: CW Compass sync, Recurring checks, rotation switch (hourly).</td></tr>
+  <tr><td>Source</td><td>GitHub, aivarya account, branch <code>main</code>.</td></tr>
+</table>
+
+<!-- 13 -->
+<h2 id="data">13. Data model</h2>
+<table>
+  <tr><th>Model</th><th>Purpose and main fields</th></tr>
+  <tr><td>User</td><td>Staff and portal logins. <code>role</code> (ADMIN, AGENT, PORTAL), <code>disabled</code>, <code>section</code>, <code>sectionFixed</code>; portal users have <code>departmentId</code> and <code>ownerMobile</code>.</td></tr>
+  <tr><td>Ticket</td><td>title, description, status, priority, channel, dueDate, resolution, assigneeId, <code>departmentId</code>, <code>deptSectionId</code>, <code>section</code> (IT Section), contactId, reportedBy, pcId and the PC Health check fields. The old <code>requestor</code> column is kept but unused.</td></tr>
+  <tr><td>Department</td><td>name and code (both unique), active.</td></tr>
+  <tr><td>Section, DepartmentSection</td><td>Section master, and the many-to-many link saying which departments may use each section.</td></tr>
+  <tr><td>Contact</td><td>People of a department who may raise tickets.</td></tr>
+  <tr><td>DeptRotation</td><td>Owner of each department in each plan (A or B).</td></tr>
+  <tr><td>RotationState, RotationLog</td><td>Active plan, switch days, paused flag, next switch; and the switch history.</td></tr>
+  <tr><td>Pc, PcReport, PcExclusion</td><td>Enrolled PCs (with department), their daily reports, and the admin's exclusions.</td></tr>
+  <tr><td>TimeEntry</td><td>Timer and manual time on tickets.</td></tr>
+  <tr><td>RecurringCheck</td><td>Scheduled checks that raise tickets.</td></tr>
+  <tr><td>Comment, ActivityLog</td><td>Ticket comments and the change history.</td></tr>
+  <tr><td>Supplier, Invoice</td><td>Invoice tracker.</td></tr>
+  <tr><td>CompassTicket, CompassSync</td><td>Copy of the vendor portal and its sync runs.</td></tr>
+</table>
+<p class="muted">13 migrations, from <code>20260326144026_init</code> to <code>20261208000001_rotation</code>. All recent ones are additive, apart from the department clean-up, which was run as a script.</p>
+
+<!-- 14 -->
+<h2 id="api">14. API reference</h2>
+<p>All routes are under <code>/api</code> and need a staff session unless stated otherwise.</p>
+<table>
+  <tr><th>Route</th><th>What it covers</th></tr>
+  <tr><td><code>/auth</code></td><td>Log in, log out, current user, change own password. Open to all.</td></tr>
+  <tr><td><code>/tickets</code></td><td>Ticket create, list, update, delete, unassigned queue, bulk actions; also comments and the timer under <code>/tickets/:id</code>.</td></tr>
+  <tr><td><code>/users</code></td><td>Team members; create, edit, reset password, disable and delete are admin only.</td></tr>
+  <tr><td><code>/departments</code></td><td>Departments, sections and the Section master, contacts, portal logins.</td></tr>
+  <tr><td><code>/portal</code></td><td>Portal logins only: their contacts, tickets, history and comments.</td></tr>
+  <tr><td><code>/rotation</code></td><td>Plans, state, switch, skip, pause, schedule, history. Reading is open to staff, changes are admin only.</td></tr>
+  <tr><td><code>/pchealth</code></td><td>Admin: PC list, reports, exclusions, raising tickets. PCs: enrolment (with code), daily report, script download.</td></tr>
+  <tr><td><code>/checks</code></td><td>Recurring checks (admin).</td></tr>
+  <tr><td><code>/reports</code></td><td>Time report and dashboard figures.</td></tr>
+  <tr><td><code>/suppliers</code>, <code>/invoices</code></td><td>Invoice tracker (admin).</td></tr>
+  <tr><td><code>/compass</code></td><td>CW Compass tickets and manual sync (admin).</td></tr>
+  <tr><td><code>/ai</code></td><td>Writing assistance.</td></tr>
+</table>
+
+<!-- 15 -->
+<h2 id="code">15. Code layout</h2>
+<pre>backend/
+  server.js             Express entry, mounts every route, starts the background jobs
+  seed.js               creates an admin only when none exists
+  middleware/auth.js    requireAuth, requireAdmin (staff only), requirePortal
+  prisma/               schema.prisma and migrations
+  lib/
+    sections.js         IT Section rules
+    rotation.js         rotation owner lookup and the switch job
+    pcchecks.js         PC Health checks, priority rules P1 to P4, +1 day due date helper
+    checks.js           recurring checks schedule
+    compass.js          CW Compass sync
+    worktime.js         time calculations
+  routes/               one file per API route (section 14)
+  scripts/              dept-cleanup.js, staging-users.js
+frontend/src/
+  pages/                Dashboard, MyDay, KanbanBoard, ListView, CalendarView,
+                        PcHealth, ChecksSchedule, TimeReport, EndUsers,
+                        InvoicePage, CompassPage, AdminPanel, PortalPage,
+                        CreateTicketForm, Login
+  components/           TicketModal, DeptFields, SectionField, RotationPanel,
+                        Navbar, TicketCard, TicketTimer, CommentThread, SmartTextarea
+  styles/global.css
+staging/                local test copy (git-ignored)
+Department_Section_Master.xlsx   department, section and rotation sheets</pre>
+
+<!-- 16 -->
+<h2 id="env">16. Configuration</h2>
+<p>Set in <code>docker-compose.yml</code>, with secrets in <code>~/Case_Management/.env</code> on the server (not in git).</p>
+<table>
+  <tr><th>Variable</th><th>Purpose</th></tr>
+  <tr><td><code>DATABASE_URL</code></td><td>Postgres connection.</td></tr>
+  <tr><td><code>SESSION_SECRET</code></td><td>Signs session cookies.</td></tr>
+  <tr><td><code>PORT</code></td><td>Backend port, 3001.</td></tr>
+  <tr><td><code>COMPASS_USER</code>, <code>COMPASS_PASS</code>, <code>COMPASS_SYNC_HOURS</code></td><td>CW Compass login and sync interval (default 3 hours; 0 turns it off).</td></tr>
+  <tr><td><code>APC_ENROLL_CODE</code></td><td>PC Health enrolment code.</td></tr>
+  <tr><td><code>APC_SCRIPT</code></td><td>Path of the script served to PCs (<code>/apc/APC_Health.ps1</code>).</td></tr>
+  <tr><td><code>GOOGLE_AI_API_KEY</code></td><td>AI writing assistance.</td></tr>
+</table>
+<div class="note">The compose file still holds the default database password and session secret. They only work inside the Docker network, but moving them to <code>.env</code> is listed under open items.</div>
+
+<!-- 17 -->
+<h2 id="staging">17. Staging</h2>
+<p>Every change is built and tested on staging first, on Sreyas's PC. Live only changes after sign-off.</p>
+<table>
+  <tr><th>Task</th><th>How</th></tr>
+  <tr><td>Start</td><td><code>staging/start.ps1</code>: Postgres on 5433, backend on 3001, frontend on http://localhost:5173. Applies pending migrations.</td></tr>
+  <tr><td>Stop</td><td><code>staging/stop.ps1</code></td></tr>
+  <tr><td>Copy live data</td><td><code>staging/refresh-db.ps1</code> (read-only on live). Stop the staging backend first. Afterwards run <code>node backend/scripts/staging-users.js</code> to re-create the test logins <code>stg-admin@test.local</code> and <code>stg-agent@test.local</code>.</td></tr>
+  <tr><td>Build check</td><td><code>npx vite build</code> in <code>frontend/</code>.</td></tr>
+</table>
+<p class="muted">Known quirks: Postgres fails with 0xC0000142 if started from a hidden window, so start it in a normal window. If port 3001 is busy, an old backend is still running.</p>
+
+<!-- 18 -->
+<h2 id="deploy">18. Deploying to live</h2>
+<ol>
+  <li>Test on staging and get sign-off.</li>
+  <li>Commit and push to GitHub <code>main</code> (aivarya account).</li>
+  <li>SSH to the server as <code>ubuntu</code> with the <code>Case_Management.pem</code> key, then <code>cd ~/Case_Management</code>.</li>
+  <li><strong>Back up first</strong>, and keep a copy on the PC in <code>staging/live-backups/</code>:
+<pre>docker compose exec -T db pg_dump -U postgres casemgmt | gzip &gt; ~/backups/casemgmt-predeploy-&lt;label&gt;-&lt;date&gt;.sql.gz</pre></li>
+  <li>Update and rebuild:
+<pre>git pull --ff-only origin main
+docker compose up -d --build backend frontend</pre></li>
+  <li>Run any data script the release needs (dry run first).</li>
+  <li>Check <code>docker compose logs backend</code> shows the migrations applied, then open the site and log in.</li>
+</ol>
+<p><strong>Rollback:</strong> check out the previous commit and rebuild. If data changed, restore the pre-deploy backup with <code>gunzip -c &lt;file&gt; | docker compose exec -T db psql -U postgres casemgmt</code> into an emptied database.</p>
+<p>Never commit <code>certs/</code>, <code>.pem</code> files, <code>.env</code> or <code>staging/</code>.</p>
+
+<!-- 19 -->
+<h2 id="history">19. Release history</h2>
+<table>
+  <tr><th>Date</th><th>Change</th><th>Backup</th></tr>
+  <tr><td>9 Dec 2026</td><td>PC Health view switch: Office PCs / POS tills / Everything, counts and chips per view. Commit 3d9721f.</td><td>casemgmt-predeploy-view-20261209-2052</td></tr>
+  <tr><td>9 Dec 2026</td><td>PC Health POS profile: APC_Health.ps1 v1.6 with <code>-Profile POS</code>, till checks, POS priority rules, POS tag. Commit e472544.</td><td>casemgmt-predeploy-pos-20261209-2043</td></tr>
+  <tr><td>9 Dec 2026</td><td>PC Health priority levels P1 to P4, colour-coded badges, Priority column. Commit 956d107.</td><td>casemgmt-predeploy-priority-20261209-1959</td></tr>
+  <tr><td>8 Dec 2026</td><td>PC Health "Exclude selected" for several checks at once. Commit e6f34a2.</td><td class="muted">frontend only, no backup needed</td></tr>
+  <tr><td>7 Dec 2026</td><td>Department rotation (Plans A and B, auto-assign, scheduled switch), Admin Panel user edit, grouped menu. Commit 1a79771.</td><td>casemgmt-predeploy-rotation-20261207-2208</td></tr>
+  <tr><td>7 Dec 2026</td><td>Main departments with the Section master and department clean-up; PC Health column sorting; +1 day due date on PC Health tickets. Commit 7c885ef.</td><td>casemgmt-predeploy-depts-20261207-2102</td></tr>
+  <tr><td>7 Dec 2026</td><td>PC Health exclusions and the Exclusions tab; script checks only signed-in desktop users; Windows Update false warning fixed.</td><td>casemgmt-predeploy-pcexcl-20261207-1512</td></tr>
+  <tr><td>7 Dec 2026</td><td>PC Health: enrolment, daily reports, one ticket per PC, re-check after close, Silent after 3 days.</td><td>casemgmt-predeploy-pchealth-20261207-0643</td></tr>
+  <tr><td>4 Dec 2026</td><td>IT Section on tickets, with List filter, sort, search and export.</td><td class="muted">on the server, <code>~/backups/</code></td></tr>
+  <tr><td>3 Dec 2026</td><td>Department portal, End users, Unassigned queue, Assign to me, timer, My day, Time report, Recurring checks, redesigned screens; disabled users hidden from filters.</td><td>casemgmt-predeploy-portal-20261203-0819, casemgmt-predeploy-hidedisabled-20261203-1439</td></tr>
+  <tr><td>Oct 2026</td><td>CW Compass sync.</td><td></td></tr>
+  <tr><td>Apr 2026</td><td>Invoice tracker and supplier master; AI writing assistance; dashboard charts.</td><td></td></tr>
+  <tr><td>Mar 2026</td><td>First release: tickets, Kanban, Calendar, comments, Admin Panel.</td><td></td></tr>
+</table>
+
+<!-- 20 -->
+<h2 id="open">20. Open items</h2>
+<ul>
+  <li>Replace <code>APC_Health.ps1</code> on <code>\\10.31.7.39\IT-Dept\</code> with v1.6. Office PCs are not affected; tills need it for <code>-Profile POS</code>.</li>
+  <li>Set up the remaining tills with <code>-Setup -Profile POS</code>. When the second till enrols, confirm it appears as a separate PC (tills cloned without sysprep could share a Windows install ID).</li>
+  <li>SSZR01: set its department, and restart it outside trading hours to clear the pending restart and Chrome update.</li>
+  <li><strong>Set a department on every live PC</strong> in PC Health (use the "No department" filter). Until then those PCs' tickets stay unassigned.</li>
+  <li>Click through the Rotation section, user Edit and the Dept section field in a browser. They were tested through the API only.</li>
+  <li>Set OFC or GSL on the 4 old Warehouse tickets that have no section.</li>
+  <li>Confirm that Ecommerce belongs under Information Technology and is not a separate business team.</li>
+  <li>Create the real department portal logins (SZR, Greens and the other outlets).</li>
+  <li>Only 66 of 2,712 tickets have a department. Agents should fill it in as they touch old tickets, and pick a department on every new one.</li>
+  <li>Correct the IT Section on older Thahir and Santhosh tickets where the back-fill guessed wrong.</li>
+  <li>Add an admin screen for agents' home IT Section.</li>
+  <li>Move the database password and session secret out of <code>docker-compose.yml</code>.</li>
+  <li>Not built yet: email alerts, notification to agents when the rotation switches, a "tickets by section" chart, stopping the timer when a ticket is reassigned.</li>
+</ul>
 
 </div>
 </body>
