@@ -22,6 +22,25 @@ function Badge({ status }) {
   );
 }
 
+// Priority set by the server: 1 critical (exposed now), 2 high, 3 medium (licensing, backup), 4 low (housekeeping).
+// Solid fills for the two levels that need action first, soft tints for the rest.
+const PRI_STYLE = {
+  1: { background: '#7f1d1d', color: '#fff', border: '1px solid #7f1d1d' },
+  2: { background: '#ea580c', color: '#fff', border: '1px solid #ea580c' },
+  3: { background: '#dbeafe', color: '#1e40af', border: '1px solid #93c5fd' },
+  4: { background: '#f3f4f6', color: '#4b5563', border: '1px solid #d1d5db' },
+};
+const PRI_TITLE = { 1: 'Critical: the PC is exposed now', 2: 'High', 3: 'Medium: licensing or backup', 4: 'Low: housekeeping' };
+function Pri({ p }) {
+  if (!p) return null;
+  return (
+    <span title={PRI_TITLE[p]} style={{ display: 'inline-block', minWidth: 26, textAlign: 'center', padding: '1px 6px', borderRadius: 4,
+      fontSize: '0.75rem', fontWeight: 700, ...PRI_STYLE[p] }}>P{p}</span>
+  );
+}
+// Highest (lowest number) priority among a PC's flagged, not excluded checks; 9 when there is none.
+const topPri = checks => Math.min(9, ...checks.filter(c => c.status !== 'OK' && !c.excluded).map(c => c.priority || 9));
+
 function Count({ n, status }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 10px', borderRadius: 999, fontSize: '0.8rem',
@@ -257,7 +276,7 @@ function PcDetail({ id, assignees, departments, onClose, onChanged }) {
   const n = s => (r ? r.checks.filter(c => c.status === s && !c.excluded).length : 0);
   const order = { FAIL: 0, WARN: 1, OK: 2 };
   const rows = !r ? [] : (tab === 'attention' ? r.checks.filter(c => c.status !== 'OK' && !c.excluded) : r.checks)
-    .slice().sort((a, b) => (!!a.excluded - !!b.excluded) || order[a.status] - order[b.status]);
+    .slice().sort((a, b) => (!!a.excluded - !!b.excluded) || (a.priority || 9) - (b.priority || 9) || order[a.status] - order[b.status]);
   const nowFor = new Map((pc.reports[0]?.checks || []).map(c => [checkKey(c), c]));
   async function unexclude(x) {
     if (!window.confirm(`Remove the exclusion on "${x.checkKey}"? It counts again from now on.`)) return;
@@ -379,7 +398,7 @@ function PcDetail({ id, assignees, departments, onClose, onChanged }) {
                 <th style={{ width: 28 }}>
                   {excludable.length > 0 && <input type="checkbox" title="Select all flagged checks" checked={allPicked} onChange={toggleAll} />}
                 </th>
-                <th style={{ width: 70 }}></th><th style={{ width: 100 }}>Area</th><th>Finding</th><th style={{ width: 150 }}></th>
+                <th style={{ width: 110 }}></th><th style={{ width: 100 }}>Area</th><th>Finding</th><th style={{ width: 150 }}></th>
               </tr></thead>
               <tbody>
                 {rows.map(c => {
@@ -389,7 +408,7 @@ function PcDetail({ id, assignees, departments, onClose, onChanged }) {
                   return (
                     <tr key={checkKey(c)} style={picked.has(checkKey(c)) && canTick ? { background: '#eff6ff' } : c.excluded ? { opacity: 0.6 } : undefined}>
                       <td>{canTick && <input type="checkbox" checked={picked.has(checkKey(c))} onChange={() => toggle(checkKey(c))} />}</td>
-                      <td><Badge status={c.status} /></td>
+                      <td style={{ whiteSpace: 'nowrap' }}><Badge status={c.status} />{!c.excluded && c.priority && <> <Pri p={c.priority} /></>}</td>
                       <td>{c.area}</td>
                       <td title={c.detail}>
                         <div style={{ fontWeight: c.status === 'OK' || c.excluded ? 400 : 600 }}>{c.short || c.check}</div>
@@ -467,7 +486,8 @@ export default function PcHealth() {
   const status = p => (p.silent ? 'SILENT' : p.lastResult || 'SILENT');
   const attention = p => p.silent || p.gaps > 0 || (p.lastResult && p.lastResult !== 'OK');
   // Default order puts the worst PCs first; clicking a column header sorts by it, clicking again reverses.
-  const priority = (a, b) => (b.gaps - a.gaps) || (Number(b.silent) - Number(a.silent)) || (b.lastFails - a.lastFails) || (b.lastWarns - a.lastWarns);
+  const priority = (a, b) => (b.gaps - a.gaps) || (Number(b.silent) - Number(a.silent)) || (topPri(a.checks) - topPri(b.checks))
+    || (b.lastFails - a.lastFails) || (b.lastWarns - a.lastWarns);
   const RANK = { FAIL: 0, SILENT: 1, WARN: 2, OK: 3 };
   const openTickets = p => p.tickets.filter(t => t.status !== 'DONE').length;
   const flaggedCount = p => p.checks.filter(c => c.status !== 'OK' && !c.excluded).length;
@@ -476,6 +496,7 @@ export default function PcHealth() {
     dept: (a, b) => (deptLabel(a.department) || '~').localeCompare(deptLabel(b.department) || '~'),
     result: (a, b) => (RANK[status(a)] - RANK[status(b)]) || priority(a, b),
     problems: (a, b) => flaggedCount(b) - flaggedCount(a),
+    pri: (a, b) => (topPri(a.checks) - topPri(b.checks)) || (flaggedCount(b) - flaggedCount(a)),
     last: (a, b) => new Date(b.lastReportAt || 0) - new Date(a.lastReportAt || 0),
     signed: (a, b) => (a.signedIn || '~').localeCompare(b.signedIn || '~'),
     tickets: (a, b) => (b.gaps - a.gaps) || (openTickets(b) - openTickets(a)),
@@ -560,19 +581,21 @@ export default function PcHealth() {
         <table className="data-table">
           <thead>
             <tr>
-              <SortTh k="name">PC</SortTh><SortTh k="dept">Department</SortTh><SortTh k="result">Result</SortTh>
+              <SortTh k="name">PC</SortTh><SortTh k="dept">Department</SortTh><SortTh k="result">Result</SortTh><SortTh k="pri">Priority</SortTh>
               <SortTh k="problems">Problems</SortTh><SortTh k="last">Last report</SortTh>
               <SortTh k="signed">Signed in</SortTh><SortTh k="tickets">Tickets</SortTh>
             </tr>
           </thead>
           <tbody>
             {shown.map(p => {
-              const flagged = p.checks.filter(c => c.status !== 'OK' && !c.excluded);
+              const flagged = p.checks.filter(c => c.status !== 'OK' && !c.excluded).sort((a, b) => (a.priority || 9) - (b.priority || 9));
+              const top = topPri(p.checks);
               return (
                 <tr key={p.id} style={{ cursor: 'pointer', opacity: p.active ? 1 : 0.5 }} onClick={() => setOpen(p.id)}>
                   <td><strong>{p.name}</strong><br /><span style={{ fontSize: '0.8rem', color: '#6b7280' }}>{p.serial}</span></td>
                   <td>{deptLabel(p.department) || '-'}</td>
                   <td><Badge status={status(p)} /></td>
+                  <td>{top < 9 ? <Pri p={top} /> : '-'}</td>
                   <td style={{ fontSize: '0.85rem' }}>{flagged.slice(0, 3).map(c => c.short || c.check).join(', ')}{flagged.length > 3 ? ` +${flagged.length - 3}` : ''}
                     {p.exclusions?.length > 0 && <span style={{ color: '#6b7280' }}>{flagged.length ? ' · ' : ''}{p.exclusions.length} excluded</span>}</td>
                   <td>{when(p.lastReportAt)}</td>

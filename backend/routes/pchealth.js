@@ -24,7 +24,7 @@ const path = require('path');
 const { requireAdmin } = require('../middleware/auth');
 const { PC_HEALTH_SECTION } = require('../lib/sections');
 const { rotationAssignee, autoAssignNote } = require('../lib/rotation');
-const { shortOf, topicOf, actionOf, summaryOf, titleTopics } = require('../lib/pcchecks');
+const { priorityOf, shortOf, topicOf, actionOf, summaryOf, titleTopics } = require('../lib/pcchecks');
 const router = express.Router();
 
 const SILENT_DAYS = 3;
@@ -44,7 +44,7 @@ const uaeTime = d => new Date(d).toLocaleString('en-GB', {
 const REPORT_ONLY = new Set(['Security / BitLocker']);
 const label = c => ({
   ...c, short: c.status === 'OK' ? c.check : shortOf(c), summary: summaryOf(c), topic: topicOf(c),
-  reportOnly: REPORT_ONLY.has(checkKey(c)),
+  reportOnly: REPORT_ONLY.has(checkKey(c)), priority: priorityOf(c),
 });
 const labelAll = list => (Array.isArray(list) ? list.map(label) : []);
 
