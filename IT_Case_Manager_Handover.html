@@ -651,6 +651,17 @@ docker compose up -d --build backend frontend</pre></li>
 <p><strong>Rollback:</strong> check out the previous commit and rebuild. If data changed, restore the pre-deploy backup with <code>gunzip -c &lt;file&gt; | docker compose exec -T db psql -U postgres casemgmt</code> into an emptied database.</p>
 <p>Never commit <code>certs/</code>, <code>.pem</code> files, <code>.env</code> or <code>staging/</code>.</p>
 
+<h3>Backups (since 11 Dec 2026)</h3>
+<table>
+  <tr><th>Step</th><th>Where</th><th>Detail</th></tr>
+  <tr><td>Nightly dump, 02:00 UAE</td><td>Live server, cron 22:00 UTC</td><td><code>~/bin/casemgmt-backup.sh</code> writes <code>~/backups/casemgmt-nightly-&lt;date&gt;.sql.gz</code>, log <code>~/backups/backup.log</code>. Nightly dumps older than 14 days are deleted; pre-deploy dumps are kept.</td></tr>
+  <tr><td>Off-server copy, 02:15 UAE</td><td>Office server 10.31.7.39</td><td>Task "Fetch Case Manager Backup" (daily, SYSTEM) runs <code>E:\Scripts\CaseManagerBackup\Fetch-CaseManagerBackup.ps1</code>, which downloads the newest dump with plink into <code>E:\Backup\casemgmt-&lt;yyyyMMdd&gt;.sql.gz</code>. Log: <code>E:\Backup\fetch-log.txt</code>.</td></tr>
+</table>
+<p>The 39 server uses its own key, not the <code>.pem</code>. On the live server that key (comment <code>casemgmt-backup-fetch@39</code> in <code>~/.ssh/authorized_keys</code>) is forced to <code>~/bin/casemgmt-latest.sh</code>, so it can only download the newest backup, and only if it is under 6 hours old. To revoke it, delete that line. The kit folder on 39 is readable by Administrators and SYSTEM only.</p>
+<p><strong>Check:</strong> each morning <code>fetch-log.txt</code> should have a new <code>OK</code> line. <code>FAILED</code> lines carry plink's reason. First verified run: 11 Dec 2026 15:57, 514,874 bytes, same as the source.</p>
+<p><strong>Restore:</strong> copy the file to the live server and run <code>gunzip -c &lt;file&gt; | docker compose exec -T db psql -U postgres casemgmt</code> into an emptied database.</p>
+<p class="muted">39 is Server 2008 R2 with PowerShell 2.0: always run scripts with <code>-ExecutionPolicy Bypass -File</code>, use <code>schtasks</code> not <code>Register-ScheduledTask</code>, and quote icacls grants. Never put backups on the IT-Dept share; other PCs can read it.</p>
+
 <!-- 19 -->
 <h2 id="history">19. Release history</h2>
 <table>
@@ -685,6 +696,10 @@ docker compose up -d --build backend frontend</pre></li>
   <li>Correct the IT Section on older Thahir and Santhosh tickets where the back-fill guessed wrong.</li>
   <li>Add an admin screen for agents' home IT Section.</li>
   <li>Move the database password and session secret out of <code>docker-compose.yml</code>.</li>
+  <li>Confirm the first scheduled backup fetch on 12 Dec 2026: an <code>OK casemgmt-20261212.sql.gz</code> line in <code>E:\Backup\fetch-log.txt</code> on 10.31.7.39.</li>
+  <li>On 10.31.7.39, remove the dropped "Move Case Manager Backups" task, <code>E:\Scripts\Move-CaseManagerBackups.ps1</code> and the <code>IT-Dept\Case Manager Backups</code> folder if still there.</li>
+  <li>Live server: 66 package updates (1 security) and a reboot are pending; schedule out of hours.</li>
+  <li>Login route returns 500 instead of 400 when the email is not text (bot probe on 11 Dec 2026). Add an input type check, via staging.</li>
   <li>Not built yet: email alerts, notification to agents when the rotation switches, a "tickets by section" chart, stopping the timer when a ticket is reassigned.</li>
 </ul>
 

@@ -119,6 +119,20 @@ Live runs in Docker on the EC2 server (54.169.119.103): containers `db`, `backen
 
 Never commit `certs/`, `.pem` files or `staging/`.
 
+Nightly backups on live (since 11 Dec 2026): cron runs `~/bin/casemgmt-backup.sh` at 22:00 UTC (02:00 Dubai), writing `~/backups/casemgmt-nightly-<date>.sql.gz` and logging to `~/backups/backup.log`. Nightly dumps older than 14 days are deleted; the manual pre-deploy dumps are never touched. These copies sit on the same server, so they do not protect against losing the instance itself.
+
+Off-server copy (since 11 Dec 2026): the office server 10.31.7.39 pulls the newest nightly into `E:\Backup\casemgmt-<yyyyMMdd>.sql.gz` at 02:15 UAE (task "Fetch Case Manager Backup", script `E:\Scripts\CaseManagerBackup\Fetch-CaseManagerBackup.ps1`, log `E:\Backup\fetch-log.txt`). It uses its own key (comment `casemgmt-backup-fetch@39` in `~/.ssh/authorized_keys`), forced to `~/bin/casemgmt-latest.sh`: that key can only download the newest backup, and the script refuses if the newest is over 6 hours old. To revoke, delete that line. The kit is in `backup-fetch/` (git-ignored, holds the private key).
+
+Verified on 39 on 11 Dec 2026 15:57: `OK casemgmt-20261211.sql.gz 514874 bytes`, same size as the source, and the task "Fetch Case Manager Backup" is created (daily 02:15, SYSTEM). The kit folder is locked to Administrators and SYSTEM. Each night, check that a new `OK` line appears in `E:\Backup\fetch-log.txt`; a `SKIPPED` line means today's file was already there, and a `FAILED` line gives plink's reason.
+
+Notes for the 39 server (Server 2008 R2, PowerShell 2.0):
+- Scripts started by name are blocked by execution policy; always run `powershell -NoProfile -ExecutionPolicy Bypass -File <script>` (the task does this).
+- No `Get-ChildItem -File` and no `Register-ScheduledTask`; use `schtasks`.
+- `cmd /c` with a long command fails there with "The input line is too long", so the script starts plink directly and writes the stream itself.
+- In PowerShell, quote icacls grants: `"Administrators:(OI)(CI)F"`.
+- The earlier route (copy to `\\10.31.7.39\IT-Dept\Case Manager Backups`, then a move task) was dropped the same day. Remove the "Move Case Manager Backups" task, `E:\Scripts\Move-CaseManagerBackups.ps1` and that share folder if they are still there; never put backups on the IT-Dept share, which other PCs can read.
+- `E:\Backup` is never pruned (about 0.5 MB a night).
+
 PC Health on live: the enrolment code is `APC_ENROLL_CODE` in `~/Case_Management/.env` on the server (not in git). The script the PCs download is `~/Case_Management/apc/APC_Health.ps1`, mounted read-only into the backend. To update it, copy the master `Endpoint/APC_Health.ps1` there with scp; no restart needed, every PC picks it up on its next daily run. On the PC the script presents itself as an Acronis add-on: the setup screen shows only a short status, the tasks are `\Acronis\Acronis Agent Sync` (daily report) and `\Acronis\Acronis OneDrive Helper`, and results are only in Case Manager. Run it with `-Detail` to see the full result table (admin only).
 
 ## Release history

@@ -36,3 +36,6 @@ nginx.conf.back
 *.msg
 # PC Health script: copied to the server by hand, master copy in ../Endpoint
 apc/
+
+# Backup fetch kit for the 39 server: holds a private key
+backup-fetch/
