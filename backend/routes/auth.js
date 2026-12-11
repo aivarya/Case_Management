@@ -2,10 +2,14 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const router = express.Router();
 
+// Body fields must be non-empty strings. Anything else (arrays, objects, numbers)
+// is a 400, not a database error and a 500.
+const isText = (v) => typeof v === 'string' && v.length > 0;
+
 // POST /api/auth/login
 router.post('/login', async (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password) {
+  const { email, password } = req.body || {};
+  if (!isText(email) || !isText(password)) {
     return res.status(400).json({ error: 'Email and password required' });
   }
 
@@ -82,8 +86,8 @@ router.patch('/password', async (req, res) => {
   if (!req.session.userId) return res.status(401).json({ error: 'Unauthorized' });
   // A department login is shared; only IT resets it, so nobody locks the others out.
   if (req.session.role === 'PORTAL') return res.status(403).json({ error: 'Ask IT to change this password' });
-  const { currentPassword, newPassword } = req.body;
-  if (!currentPassword || !newPassword) {
+  const { currentPassword, newPassword } = req.body || {};
+  if (!isText(currentPassword) || !isText(newPassword)) {
     return res.status(400).json({ error: 'Current and new password are required' });
   }
   if (newPassword.length < 6) {

@@ -35,6 +35,12 @@ app.use(cors({
 }));
 
 app.use(express.json());
+// A body that is not valid JSON gets a plain 400, not Express's error page with a stack trace.
+app.use((err, _req, res, next) => {
+  if (err && err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid request body' });
+  if (err && err.type === 'entity.too.large') return res.status(413).json({ error: 'Request too large' });
+  next(err);
+});
 
 app.use(session({
   secret: process.env.SESSION_SECRET || 'dev-secret-change-in-production',
