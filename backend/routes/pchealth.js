@@ -421,3 +421,6 @@ router.post('/gaps/:ticketId', requireAdmin, async (req, res) => {
 });
 
 module.exports = router;
+// Shared with the daily report so it counts priorities, exclusions and silence the same way.
+module.exports.withExclusions = withExclusions;
+module.exports.isSilent = isSilent;

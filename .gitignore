@@ -39,3 +39,4 @@ apc/
 
 # Backup fetch kit for the 39 server: holds a private key
 backup-fetch/
+n8n/*.env

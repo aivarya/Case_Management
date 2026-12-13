@@ -23,6 +23,7 @@ services:
       COMPASS_SYNC_HOURS: ${COMPASS_SYNC_HOURS:-3}
       # PC Health: enrolment code in the server .env; script copied to ./apc on the server (not in git)
       APC_ENROLL_CODE: ${APC_ENROLL_CODE:-}
+      REPORT_TOKEN: ${REPORT_TOKEN:-}
       APC_SCRIPT: /apc/APC_Health.ps1
     volumes:
       - ./apc:/apc:ro
