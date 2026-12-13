@@ -2,7 +2,7 @@
 
 The OFC IT team's internal ticket system. Live at https://cms.organic-erp.com.
 
-Last updated: 4 Dec 2026 (IT Section release, commits 5a093d5 and 34b1d79).
+Last updated: 13 Dec 2026 (daily summary email, commit dca4f50).
 
 ## What it does
 
@@ -17,6 +17,7 @@ Last updated: 4 Dec 2026 (IT Section release, commits 5a093d5 and 34b1d79).
 - **Recurring checks:** scheduled checks that raise tickets on their own (channel "Scheduled").
 - **End users:** departments, their portal logins and their contacts.
 - **Admin only:** Admin panel (staff accounts), Suppliers, Invoices, CW Compass sync.
+- **Daily summary email:** n8n emails an IT summary every morning at 7:00 Dubai time. See "Daily summary email" below.
 
 **For departments (the portal)**
 - One shared login per department or outlet (SZR, Greens and so on), owned by the division head.
@@ -83,6 +84,11 @@ backend/
     portal.js          portal side: contacts, tickets, history, comments
     timer.js, reports.js, checks.js, comments.js, users.js, auth.js
     suppliers.js, invoices.js, compass.js, ai.js
+  lib/dailyreport.js   builds the daily summary JSON (read-only)
+n8n/
+  build-email.js       master copy of the n8n "Build Email" code
+  preview.js           local preview: node n8n/preview.js daily.json out.html
+  live-report-token.env  copy of the live REPORT_TOKEN (git-ignored)
 frontend/src/
   pages/               Dashboard, KanbanBoard, ListView, CalendarView, MyDay,
                        TimeReport, ChecksSchedule, EndUsers, PortalPage,
@@ -115,6 +121,7 @@ Live runs in Docker on the EC2 server (54.169.119.103): containers `db`, `backen
    `docker compose exec -T db pg_dump -U postgres casemgmt | gzip > ~/backups/casemgmt-<label>-<date>.sql.gz`
    Keep a copy on this PC in `staging/live-backups/`.
 5. `git pull --ff-only origin main && docker compose up -d --build backend frontend`
+   Then `docker compose restart nginx`: nginx keeps the old container addresses and the whole site returns 502 until it restarts (seen 13 Dec 2026).
 6. Check `docker compose logs backend` shows the migrations applied, then open the site and log in.
 
 Never commit `certs/`, `.pem` files or `staging/`.
@@ -135,11 +142,28 @@ Notes for the 39 server (Server 2008 R2, PowerShell 2.0):
 
 PC Health on live: the enrolment code is `APC_ENROLL_CODE` in `~/Case_Management/.env` on the server (not in git). The script the PCs download is `~/Case_Management/apc/APC_Health.ps1`, mounted read-only into the backend. To update it, copy the master `Endpoint/APC_Health.ps1` there with scp; no restart needed, every PC picks it up on its next daily run. On the PC the script presents itself as an Acronis add-on: the setup screen shows only a short status, the tasks are `\Acronis\Acronis Agent Sync` (daily report) and `\Acronis\Acronis OneDrive Helper`, and results are only in Case Manager. Run it with `-Detail` to see the full result table (admin only).
 
+## Daily summary email
+
+Every morning at 7:00 Dubai time the n8n workflow **"IT Case Manager - Daily Summary Email"** (n8n.sreyx.com, id `l2cc49OSD8HeaD01`, active since 13 Dec 2026) reads `GET https://cms.organic-erp.com/api/reports/daily` and emails the result from no-reply@organicfoodsandcafe.com to sreyas@organicfoodsandcafe.com.
+
+The email covers the previous day (Dubai) and has a "Needs you today" box followed by four sections:
+1. **PC Health:** P1 and P2 PCs, the top findings, P1 by department, P1 PCs with no ticket, gaps and silent PCs. Office PCs only, with exclusions applied, using the same rules as the PC Health page.
+2. **Tickets:** open and overdue per agent (most first), the oldest overdue tickets, and tickets created and closed that day.
+3. **CW Compass:** the six headline counts, "Waiting on us" (longest wait first) and "Chase CW" (urgent first, then longest silent), in tables. Same rules as the CW Compass page.
+4. **Department:** timers left running, closes the PC's next report still flags, agents with no activity, and checks due today.
+
+How it fits together:
+- The endpoint is read-only and needs header `X-Report-Token` equal to `REPORT_TOKEN` in the server `.env`. Wrong or missing token gives 401; with `REPORT_TOKEN` unset it gives 503 (switched off). `?day=YYYY-MM-DD` reports another day.
+- n8n sends the token from its credential "Case Manager report token". To change the token, update both the server `.env` (then restart the backend) and that credential. The local copy is `n8n/live-report-token.env`.
+- n8n retries the fetch 3 times. If it still fails, you get an email "IT daily summary failed to build" with the error. A 404 "Cannot GET" means the route is not on the server; a 401 means the tokens differ.
+- To change the email layout, edit `n8n/build-email.js`, check it with `n8n/preview.js`, then paste it into the workflow's "Build Email" step. The n8n copy is what runs.
+
 ## Release history
 
 | Date | Change |
 |---|---|
-| 12 Dec 2026 02:00 UAE (latest) | Login hardening (commit eb47872): login and change-password reject non-text email or password with 400 instead of 500; malformed JSON returns 400 "Invalid request body" instead of a stack trace. Deployed unattended by a one-off timer, then 67 OS updates (Docker 29.10, containerd 2.4, systemd and others) and a reboot onto kernel 7.0.0-1021-aws, the first restart in 193 days. All 4 containers came back by themselves. Backup was that night's nightly `casemgmt-nightly-20261211-2200.sql.gz`. Log in `~/backups/deploy-loginfix.log`. 13 updates held back by Ubuntu's phased rollout, left for a later upgrade. No migration. |
+| 13 Dec 2026 22:00 UAE (latest) | Daily summary email (commit dca4f50): read-only `GET /api/reports/daily` (token `REPORT_TOKEN`) for the n8n morning email; workflow switched on for 7:00 Dubai. Pre-deploy backup `casemgmt-pre-dailyreport-20261213-1800.sql.gz` (copy in `staging/live-backups/`). After the rebuild the site gave 502 for about 2 minutes until nginx was restarted. No migration. |
+| 12 Dec 2026 02:00 UAE | Login hardening (commit eb47872): login and change-password reject non-text email or password with 400 instead of 500; malformed JSON returns 400 "Invalid request body" instead of a stack trace. Deployed unattended by a one-off timer, then 67 OS updates (Docker 29.10, containerd 2.4, systemd and others) and a reboot onto kernel 7.0.0-1021-aws, the first restart in 193 days. All 4 containers came back by themselves. Backup was that night's nightly `casemgmt-nightly-20261211-2200.sql.gz`. Log in `~/backups/deploy-loginfix.log`. 13 updates held back by Ubuntu's phased rollout, left for a later upgrade. No migration. |
 | 9 Dec 2026 | PC Health view switch: Office PCs / POS tills / Everything at the top of the page. Default Office; counts and every filter chip follow the chosen view; choice remembered per browser and settable with `?view=office|pos|all`. POS tag shown only in Everything. Replaces the "POS tills" chip. No migration. |
 | 9 Dec 2026 (later) | PC Health POS profile: APC_Health.ps1 v1.6, tills set up with `-Setup -Profile POS` (saved on the PC). POS mode skips Acronis, Office, OneDrive, Data, screen lock, BitLocker and local admins, and checks Defender, the OB Hardware Manager (Java, port 8090), the CW Hardware Controller (CWHCPOS.exe, 127.0.0.1:8070), startup shortcuts, Chrome, Java and time sync. Portable AnyDesk and RealVNC 4 are allowed on tills; old Java is kept for OB; the check starts Windows Time by itself if it is off. New P1 to P3 rules in `pcchecks.js`, "POS tills" filter and POS tag on the PC list. No migration. |
 | 9 Dec 2026 | PC Health priority levels: every flagged check carries P1 (exposed now: antivirus, Acronis services, updates 60+ days, firewall off), P2 (updates 35+ days, local admins, restart, Remote Desktop, disk), P3 (activation, Office licence, OneDrive, BitLocker, unapproved remote tools) or P4 (housekeeping). Set server-side in `backend/lib/pcchecks.js`, so levels change without a PC rerun. Colour-coded badge per finding, findings sorted by level, new sortable Priority column on the PC list (default order puts P1 PCs first). No migration. |
@@ -161,3 +185,4 @@ PC Health on live: the enrolment code is `APC_ENROLL_CODE` in `~/Case_Management
 - Correct the section on older Thahir and Santhosh tickets where the back-fill guessed wrong.
 - IT Section is not yet on Kanban or the Dashboard (a "tickets by section" chart is the obvious next step), and has no admin screen.
 - Not built yet: Type / Site / System fields, a sidebar, stopping the timer when a ticket is reassigned, email alerts.
+- Daily summary: ticket numbers are plain text because the CMS has no link to a single ticket; a `/tickets/:id` route would let the email link to each one.

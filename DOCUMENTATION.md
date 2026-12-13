@@ -202,6 +202,11 @@ case-management-app/
 | PATCH | `/:id/disable` | Admin | Toggle disabled status |
 | DELETE | `/:id` | Admin | Delete user (with cascading cleanup) |
 
+### Daily report: `/api/reports/daily`
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/daily?day=YYYY-MM-DD` | Header `X-Report-Token` | Daily IT summary JSON for the n8n email (default: yesterday, Dubai). 401 wrong token, 503 when `REPORT_TOKEN` is unset |
+
 ---
 
 ## 6. Frontend Pages & Components
@@ -382,6 +387,13 @@ Chart data is derived live from the tickets API response. The agent performance 
 - Tabs: **Waiting on our team** (CW posted last, grouped by requester), **Chase CW** (never replied,
   silent 14+ days or past SLA, plus load per CW engineer), **All outstanding** (filterable).
 
+### Daily summary email
+- An n8n workflow ("IT Case Manager - Daily Summary Email", 7:00 Dubai daily) calls
+  `GET /api/reports/daily` and emails the IT summary: PC Health P1/P2, open and overdue tickets
+  per agent, CW Compass follow-ups and department items (running timers, flagged closes).
+- Built by `backend/lib/dailyreport.js`, read-only. It reuses PC Health's exclusion and silence
+  rules and CW Compass's rules so its numbers match those pages. Details in the README.
+
 ### Password Management
 - Any user can change their own password from the Navbar
 - Requires current password for verification
@@ -507,6 +519,12 @@ COMPASS_PASS="..."
 COMPASS_SYNC_HOURS=3   # 0 = manual Sync now only
 ```
 Without `COMPASS_USER` the schedule does not run and Sync now reports the variables are missing.
+
+### Daily summary email (optional)
+```
+REPORT_TOKEN="..."   # long random string; must match the n8n credential "Case Manager report token"
+```
+Without `REPORT_TOKEN` the `/api/reports/daily` endpoint answers 503 (switched off).
 
 ### Frontend
 ```
