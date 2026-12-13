@@ -698,8 +698,7 @@ docker compose up -d --build backend frontend</pre></li>
   <li>Move the database password and session secret out of <code>docker-compose.yml</code>.</li>
   <li>Confirm the first scheduled backup fetch on 12 Dec 2026: an <code>OK casemgmt-20261212.sql.gz</code> line in <code>E:\Backup\fetch-log.txt</code> on 10.31.7.39.</li>
   <li>On 10.31.7.39, remove the dropped "Move Case Manager Backups" task, <code>E:\Scripts\Move-CaseManagerBackups.ps1</code> and the <code>IT-Dept\Case Manager Backups</code> folder if still there.</li>
-  <li>Live server: 66 package updates (1 security) and a reboot are pending; schedule out of hours.</li>
-  <li>Login route returns 500 instead of 400 when the email is not text (bot probe on 11 Dec 2026). Add an input type check, via staging.</li>
+  <li>Live server: 13 package updates held back by Ubuntu's phased rollout. Install them with a normal upgrade once Ubuntu releases them (the other 67 and the reboot were done on 12 Dec 2026).</li>
   <li>Not built yet: email alerts, notification to agents when the rotation switches, a "tickets by section" chart, stopping the timer when a ticket is reassigned.</li>
 </ul>
 
